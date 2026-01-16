@@ -1,5 +1,5 @@
 # Group5NAA
-# Capstone Project: [Project Name]
+# Capstone Project: Smart Study Planner for College Students
 
 
 ## 1. Team Members
