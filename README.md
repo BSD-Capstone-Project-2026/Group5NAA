@@ -37,3 +37,18 @@ The Smart Study Planner for College Students helps students plan, organize, and 
 | Deployment | Vercel for frontend, Heroku for backend (or alternatives) |
 | Styling | Tailwind CSS for modern, responsive design |
 | Other Tools | GitHub for version control, Postman for API testing |
+
+
+Choose two simple user stories from your product backlog to implement in this sprint to test your integrated tech stack. 
+
+1. User Story 1: As a student, I want to create an account so that my study data is saved securely.
+
+   Acceptance Criteria
+User can register using email and password.
+Required fields (email, password) are validated.
+Password is stored securely (hashed).
+Duplicate email registration is prevented.
+Successful registration returns confirmation message.
+User data is saved in the database.
+API returns appropriate error messages for invalid input.
+Frontend shows success or error feedback clearly.
