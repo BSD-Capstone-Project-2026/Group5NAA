@@ -52,3 +52,15 @@ Choose two simple user stories from your product backlog to implement in this sp
 - User data is saved in the database.
 - API returns appropriate error messages for invalid input.
 - Frontend shows success or error feedback clearly.
+
+2. User Story 2: As a student, I want to add my courses so I can organize my academic workload.
+
+Acceptance Criteria
+- User can add a course with name and optional description.
+- Course is linked to the logged-in user.
+- Required fields are validated.
+- Course is stored in the database.
+- User can see the newly added course immediately.
+- API returns success or error responses.
+- Unauthorized users cannot add courses.
+- Data persists after refresh.
