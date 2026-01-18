@@ -45,7 +45,7 @@ Choose two simple user stories from your product backlog to implement in this sp
 
    Acceptance Criteria
 **User can register using email and password.
-**Required fields (email, password) are validated.
+- **Required fields (email, password) are validated.
 **Password is stored securely (hashed).
 **Duplicate email registration is prevented.
 **Successful registration returns confirmation message.
