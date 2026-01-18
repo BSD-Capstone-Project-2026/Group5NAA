@@ -39,6 +39,15 @@ The Smart Study Planner for College Students helps students plan, organize, and 
 | Other Tools | GitHub for version control, Postman for API testing |
 
 
+
+
+
+
+
+
+** you guys can add your stuff here **
+
+
 Choose two simple user stories from your product backlog to implement in this sprint to test your integrated tech stack. 
 
 1. User Story 1: As a student, I want to create an account so that my study data is saved securely.
@@ -64,3 +73,8 @@ Choose two simple user stories from your product backlog to implement in this sp
 - API returns success or error responses.
 - Unauthorized users cannot add courses.
 - Data persists after refresh.
+
+
+
+
+** you guys can add your stuff here **
