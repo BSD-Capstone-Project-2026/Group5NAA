@@ -55,7 +55,7 @@ Choose two simple user stories from your product backlog to implement in this sp
 
 2. User Story 2: As a student, I want to add my courses so I can organize my academic workload.
 
-Acceptance Criteria
+   Acceptance Criteria
 - User can add a course with name and optional description.
 - Course is linked to the logged-in user.
 - Required fields are validated.
