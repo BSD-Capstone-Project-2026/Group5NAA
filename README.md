@@ -44,11 +44,11 @@ Choose two simple user stories from your product backlog to implement in this sp
 1. User Story 1: As a student, I want to create an account so that my study data is saved securely.
 
    Acceptance Criteria
-##User can register using email and password.
-##Required fields (email, password) are validated.
-##Password is stored securely (hashed).
-##Duplicate email registration is prevented.
-##Successful registration returns confirmation message.
-##User data is saved in the database.
-##API returns appropriate error messages for invalid input.
-##Frontend shows success or error feedback clearly.
+**User can register using email and password.
+**Required fields (email, password) are validated.
+**Password is stored securely (hashed).
+**Duplicate email registration is prevented.
+**Successful registration returns confirmation message.
+**User data is saved in the database.
+**API returns appropriate error messages for invalid input.
+**Frontend shows success or error feedback clearly.
