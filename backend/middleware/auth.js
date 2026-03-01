@@ -15,7 +15,11 @@ const protect = async (req, res, next) => {
       // Verify token
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+<<<<<<< HEAD
       // Get user from real MongoDB
+=======
+      // Get user from token
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
       req.user = await User.findById(decoded.id).select('-password');
 
       if (!req.user) {
@@ -43,4 +47,8 @@ const protect = async (req, res, next) => {
   }
 };
 
+<<<<<<< HEAD
 module.exports = { protect };
+=======
+module.exports = { protect };
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d

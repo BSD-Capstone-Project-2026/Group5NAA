@@ -48,12 +48,22 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+<<<<<<< HEAD
   // Step 1 of login - just validates credentials, 2FA handled in Login.js
+=======
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
   const login = async (credentials) => {
     try {
       setError(null);
       const response = await authAPI.login(credentials);
+<<<<<<< HEAD
       return { success: true, data: response.data };
+=======
+      const { token, ...user } = response.data.data;
+      localStorage.setItem('token', token);
+      setUser(user);
+      return { success: true };
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
     } catch (error) {
       const message = error.response?.data?.message || 'Login failed';
       setError(message);
@@ -61,6 +71,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+<<<<<<< HEAD
   // Step 2 of login - called after 2FA code is verified
   const loginWithToken = (userData) => {
     const { token, ...user } = userData;
@@ -68,6 +79,8 @@ export const AuthProvider = ({ children }) => {
     setUser(user);
   };
 
+=======
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
   const logout = () => {
     localStorage.removeItem('token');
     setUser(null);
@@ -79,10 +92,17 @@ export const AuthProvider = ({ children }) => {
     error,
     register,
     login,
+<<<<<<< HEAD
     loginWithToken,
+=======
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
     logout,
     isAuthenticated: !!user,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d

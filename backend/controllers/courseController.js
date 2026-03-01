@@ -5,7 +5,13 @@ const Course = require('../models/Course');
 // @access  Private
 const getCourses = async (req, res) => {
   try {
+<<<<<<< HEAD
     const courses = await Course.find({ userId: req.user._id });
+=======
+    const courses = await Course.find({ userId: req.user._id })
+      .sort({ createdAt: -1 });
+
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
     res.json({
       success: true,
       count: courses.length,
@@ -102,10 +108,21 @@ const updateCourse = async (req, res) => {
       });
     }
 
+<<<<<<< HEAD
     course = await Course.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true
     });
+=======
+    course = await Course.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
 
     res.json({
       success: true,
@@ -142,7 +159,11 @@ const deleteCourse = async (req, res) => {
       });
     }
 
+<<<<<<< HEAD
     await Course.findByIdAndDelete(req.params.id);
+=======
+    await course.deleteOne();
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
 
     res.json({
       success: true,
@@ -163,4 +184,8 @@ module.exports = {
   createCourse,
   updateCourse,
   deleteCourse
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d

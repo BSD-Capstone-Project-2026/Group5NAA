@@ -24,6 +24,7 @@ api.interceptors.request.use(
   }
 );
 
+<<<<<<< HEAD
 // Add response interceptor for better error handling
 api.interceptors.response.use(
   (response) => {
@@ -36,6 +37,8 @@ api.interceptors.response.use(
   }
 );
 
+=======
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
 // Auth API calls
 export const authAPI = {
   register: (userData) => api.post('/auth/register', userData),
@@ -53,5 +56,8 @@ export const courseAPI = {
 };
 
 export default api;
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 4b1cd1dfca1ee8ecd17f543ee5ac520242a2c98d
