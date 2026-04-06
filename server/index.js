@@ -18,7 +18,10 @@ app.use(express.static(path.join(__dirname, '../public')));
 app.use('/api/auth',        require('./routes.auth'));
 app.use('/api/courses',     require('./routes.courses'));
 app.use('/api/assignments', require('./routes.assignments'));
+<<<<<<< HEAD
 app.use('/api/schedule',    require('./routes.schedule'));
+=======
+>>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041
 
 // ── Health check ────────────────────────────
 app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date() }));

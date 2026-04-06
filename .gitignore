@@ -1,1 +1,5 @@
 .env
+<<<<<<< HEAD
+=======
+node_modules/
+>>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041

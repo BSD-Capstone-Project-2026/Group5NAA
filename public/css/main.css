@@ -376,6 +376,7 @@ a:hover { text-decoration: underline; }
   .header-actions { width: 100%; }
   .header-actions .btn-primary { flex: 1; }
 }
+<<<<<<< HEAD
 
 /* ══════════════════════════════════
    STUDY SCHEDULE
@@ -590,3 +591,5 @@ a:hover { text-decoration: underline; }
 @media (max-width: 600px) {
   .tips-stats-bar { flex-direction: column; }
 }
+=======
+>>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041

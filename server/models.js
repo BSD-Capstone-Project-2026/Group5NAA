@@ -57,6 +57,7 @@ const assignmentSchema = new mongoose.Schema({
   done:     { type: Boolean, default: false },
 }, { timestamps: true });
 
+<<<<<<< HEAD
 /* ══════════════════════════════════
    STUDY SCHEDULE
 ══════════════════════════════════ */
@@ -80,3 +81,10 @@ const Assignment   = mongoose.model('Assignment',    assignmentSchema);
 const StudySession = mongoose.model('StudySession',  studySessionSchema);
 
 module.exports = { User, Course, Assignment, StudySession };
+=======
+const User       = mongoose.model('User',       userSchema);
+const Course     = mongoose.model('Course',     courseSchema);
+const Assignment = mongoose.model('Assignment', assignmentSchema);
+
+module.exports = { User, Course, Assignment };
+>>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041

@@ -16,14 +16,21 @@ function switchView(view, clickedEl) {
   }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + view).classList.add('active');
+<<<<<<< HEAD
   const titles = { dashboard: 'Dashboard', courses: 'My Courses', assignments: 'Assignments', grouped: 'Grouped View', schedule: 'Study Schedule', tips: 'Study Tips', account: 'My Account' };
+=======
+  const titles = { dashboard: 'Dashboard', courses: 'My Courses', assignments: 'Assignments', grouped: 'Grouped View', account: 'My Account' };
+>>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041
   document.getElementById('view-title').textContent = titles[view] || '';
   if (view === 'dashboard')   renderDashboard();
   if (view === 'courses')     renderCourses();
   if (view === 'assignments') renderAssignments();
   if (view === 'grouped')     renderGrouped();
+<<<<<<< HEAD
   if (view === 'schedule')    renderScheduleView();
   if (view === 'tips')        loadTips();
+=======
+>>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041
   if (view === 'account')     renderAccount();
   if (window.innerWidth < 768) closeSidebar();
   return false;
