@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyFlow — Student Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body class="auth-page">
+
+  <!-- Background -->
+  <div class="auth-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       LOGIN
+  ══════════════════════════════════ -->
+  <div id="screen-login" class="screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-mark">SF</span>
+        <span class="logo-text">StudyFlow</span>
+      </div>
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Sign in to your planner</p>
+
+      <div id="login-error"   class="alert alert-error   hidden"></div>
+      <div id="login-success" class="alert alert-success hidden"></div>
+
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@university.edu" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"/>
+          <button class="toggle-pw" onclick="togglePw('login-password',this)" type="button">👁</button>
+        </div>
+      </div>
+
+      <button id="btn-login" class="btn btn-primary full" onclick="handleLogin()">Sign In</button>
+      <div class="auth-links">
+        <a href="#" onclick="showScreen('screen-forgot');return false">Forgot password?</a>
+        <span>·</span>
+        <a href="#" onclick="showScreen('screen-register');return false">Create account</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       REGISTER  (User Story: Create account so data is saved securely)
+  ══════════════════════════════════ -->
+  <div id="screen-register" class="screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-mark">SF</span>
+        <span class="logo-text">StudyFlow</span>
+      </div>
+      <h1 class="auth-title">Create account</h1>
+      <p class="auth-sub">Your data is stored securely in the cloud</p>
+
+      <div id="reg-error" class="alert alert-error hidden"></div>
+
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="Jane Smith" autocomplete="name"/>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@university.edu" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <input type="password" id="reg-password" placeholder="Min. 8 characters" autocomplete="new-password"/>
+          <button class="toggle-pw" onclick="togglePw('reg-password',this)" type="button">👁</button>
+        </div>
+        <div class="pw-strength" id="pw-strength"></div>
+        <div class="field-hint">Use uppercase, numbers, and symbols for a stronger password.</div>
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <input type="password" id="reg-confirm" placeholder="Repeat password" autocomplete="new-password"/>
+      </div>
+
+      <button id="btn-register" class="btn btn-primary full" onclick="handleRegister()">Create Account</button>
+      <div class="auth-links">
+        <a href="#" onclick="showScreen('screen-login');return false">Already have an account? Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       FORGOT PASSWORD  (User Story: Forgot Password UI)
+  ══════════════════════════════════ -->
+  <div id="screen-forgot" class="screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-mark">SF</span>
+        <span class="logo-text">StudyFlow</span>
+      </div>
+      <h1 class="auth-title">Reset password</h1>
+      <p class="auth-sub">Enter your email to generate a reset token</p>
+
+      <div id="forgot-error" class="alert alert-error hidden"></div>
+
+      <!-- Step 1: Enter email -->
+      <div id="forgot-step1">
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="forgot-email" placeholder="you@university.edu"/>
+        </div>
+        <button id="btn-forgot" class="btn btn-primary full" onclick="handleForgot()">Generate Token</button>
+      </div>
+
+      <!-- Step 2: Token display + new password -->
+      <div id="forgot-step2" class="hidden">
+        <div class="token-display-label">Your reset token</div>
+        <div id="token-display" class="token-display"></div>
+        <p class="token-hint">Copy the token above and enter it below</p>
+
+        <div class="field" style="margin-top:18px">
+          <label>Enter Token</label>
+          <input type="text" id="reset-token" placeholder="6-digit token" maxlength="6" inputmode="numeric" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>New Password</label>
+          <div class="input-wrap">
+            <input type="password" id="new-password" placeholder="Min. 8 characters"/>
+            <button class="toggle-pw" onclick="togglePw('new-password',this)" type="button">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Confirm New Password</label>
+          <input type="password" id="new-password-confirm" placeholder="Repeat new password"/>
+        </div>
+        <button id="btn-reset" class="btn btn-primary full" onclick="handleResetPassword()">Reset Password</button>
+      </div>
+
+      <div class="auth-links">
+        <a href="#" onclick="showScreen('screen-login');return false">← Back to sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       MAIN APP
+  ══════════════════════════════════ -->
+  <div id="screen-app" class="screen app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="auth-logo small">
+          <span class="logo-mark">SF</span>
+          <span class="logo-text">StudyFlow</span>
+        </div>
+        <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-view="dashboard"   onclick="switchView('dashboard',this);return false">
+          <span class="nav-icon">⊞</span> Dashboard
+        </a>
+        <a href="#" class="nav-item" data-view="courses"     onclick="switchView('courses',this);return false">
+          <span class="nav-icon">📚</span> Courses
+        </a>
+        <a href="#" class="nav-item" data-view="assignments" onclick="switchView('assignments',this);return false">
+          <span class="nav-icon">✏️</span> Assignments
+        </a>
+        <a href="#" class="nav-item" data-view="grouped"     onclick="switchView('grouped',this);return false">
+          <span class="nav-icon">🗂</span> Grouped View
+        </a>
+        <a href="#" class="nav-item" data-view="schedule"    onclick="switchView('schedule',this);return false">
+          <span class="nav-icon">📅</span> Study Schedule
+        </a>
+        <a href="#" class="nav-item" data-view="tips"        onclick="switchView('tips',this);return false">
+          <span class="nav-icon">💡</span> Study Tips
+        </a>
+        <a href="#" class="nav-item" data-view="account"     onclick="switchView('account',this);return false">
+          <span class="nav-icon">👤</span> My Account
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="user-avatar">J</div>
+          <div class="user-info">
+            <span class="user-name"  id="user-name-display">Student</span>
+            <span class="user-email" id="user-email-display">student@edu</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost small logout-btn" onclick="handleLogout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+      <header class="top-bar">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <div class="top-bar-title" id="view-title">Dashboard</div>
+        <div id="top-bar-actions"></div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <div id="view-dashboard" class="view active">
+        <div class="view-header">
+          <div>
+            <h2>Good <span id="time-greeting">morning</span>, <span id="greeting-name">Student</span> 👋</h2>
+            <p class="view-sub" id="today-date"></p>
+          </div>
+        </div>
+        <div class="stats-row" id="stats-row"></div>
+        <div class="dashboard-grid">
+          <section class="card">
+            <div class="card-header">
+              <h3>Upcoming Deadlines</h3>
+              <span class="badge" id="upcoming-count">0</span>
+            </div>
+            <div id="upcoming-list" class="item-list"></div>
+          </section>
+          <section class="card">
+            <div class="card-header">
+              <h3>My Courses</h3>
+              <button class="btn btn-ghost small" onclick="switchView('courses',null);return false">View all</button>
+            </div>
+            <div id="courses-mini-list" class="item-list"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- COURSES  (User Story: Add courses to organise workload) -->
+      <div id="view-courses" class="view">
+        <div class="view-header">
+          <h2>My Courses</h2>
+          <button class="btn btn-primary" onclick="openCourseModal()">+ Add Course</button>
+        </div>
+        <div id="courses-grid" class="courses-grid"></div>
+        <div id="courses-empty" class="empty-state hidden">
+          <div class="empty-icon">📚</div>
+          <p>No courses yet. Add your first course to get started!</p>
+        </div>
+      </div>
+
+      <!-- ASSIGNMENTS -->
+      <div id="view-assignments" class="view">
+        <div class="view-header">
+          <h2>Assignments</h2>
+          <div class="header-actions">
+            <select id="filter-course" class="select-sm" onchange="renderAssignments()">
+              <option value="">All Courses</option>
+            </select>
+            <select id="filter-status" class="select-sm" onchange="renderAssignments()">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="done">Done</option>
+            </select>
+            <button class="btn btn-primary" onclick="openAssignmentModal()">+ Add Assignment</button>
+          </div>
+        </div>
+        <div id="assignments-list" class="assignments-list"></div>
+        <div id="assignments-empty" class="empty-state hidden">
+          <div class="empty-icon">✏️</div>
+          <p>No assignments found. Add one!</p>
+        </div>
+      </div>
+
+      <!-- GROUPED VIEW -->
+      <div id="view-grouped" class="view">
+        <div class="view-header">
+          <h2>Grouped View</h2>
+          <div class="toggle-group">
+            <button class="toggle-btn active" onclick="setGroupBy('course',this)">By Course</button>
+            <button class="toggle-btn"        onclick="setGroupBy('status',this)">By Status</button>
+          </div>
+        </div>
+        <div id="grouped-content"></div>
+      </div>
+
+      <!-- STUDY SCHEDULE -->
+      <div id="view-schedule" class="view">
+        <div class="view-header">
+          <h2>Study Schedule</h2>
+          <div class="header-actions">
+            <button class="btn btn-ghost small" onclick="scheduleNavWeek(-1)">← Prev</button>
+            <span id="schedule-week-label" style="font-size:13px;color:var(--text-muted);margin:0 8px;white-space:nowrap"></span>
+            <button class="btn btn-ghost small" onclick="scheduleNavWeek(1)">Next →</button>
+            <button class="btn btn-primary" onclick="openSessionModal()">+ Add Session</button>
+          </div>
+        </div>
+        <div id="schedule-grid" class="schedule-week-grid"></div>
+      </div>
+
+      <!-- STUDY TIPS -->
+      <div id="view-tips" class="view">
+        <div class="view-header">
+          <h2>Study Tips</h2>
+          <button class="btn btn-ghost small" onclick="loadTips()">↻ Refresh</button>
+        </div>
+        <div id="tips-loading" class="empty-state hidden">
+          <div class="empty-icon">⏳</div><p>Analysing your habits…</p>
+        </div>
+        <div id="tips-container"></div>
+      </div>
+
+      <!-- ACCOUNT  (User Story: Create account / secure data) -->
+      <div id="view-account" class="view">
+        <div class="view-header">
+          <h2>My Account</h2>
+        </div>
+
+        <div class="account-grid">
+
+          <!-- Profile info -->
+          <div class="account-card">
+            <h3>Profile</h3>
+            <div class="profile-header">
+              <div class="profile-avatar" id="profile-avatar">J</div>
+              <div class="profile-meta">
+                <div class="profile-name"  id="profile-name">Jane Smith</div>
+                <div class="profile-email" id="profile-email">jane@edu</div>
+              </div>
+            </div>
+            <div class="account-stats" id="account-stats"></div>
+
+            <div id="edit-profile-error"   class="alert alert-error   hidden"></div>
+            <div id="edit-profile-success" class="alert alert-success hidden"></div>
+            <div class="field">
+              <label>Full Name</label>
+              <input type="text" id="profile-name-input" placeholder="Your name"/>
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="profile-email-input" placeholder="your@email.com"/>
+            </div>
+            <button id="btn-save-profile" class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+          </div>
+
+          <!-- Change password -->
+          <div class="account-card">
+            <h3>Change Password</h3>
+            <div id="pw-change-error"   class="alert alert-error   hidden"></div>
+            <div id="pw-change-success" class="alert alert-success hidden"></div>
+            <div class="field">
+              <label>Current Password</label>
+              <div class="input-wrap">
+                <input type="password" id="current-pw" placeholder="Your current password"/>
+                <button class="toggle-pw" onclick="togglePw('current-pw',this)" type="button">👁</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>New Password</label>
+              <div class="input-wrap">
+                <input type="password" id="new-pw" placeholder="Min. 8 characters"/>
+                <button class="toggle-pw" onclick="togglePw('new-pw',this)" type="button">👁</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Confirm New Password</label>
+              <input type="password" id="confirm-new-pw" placeholder="Repeat new password"/>
+            </div>
+            <button id="btn-change-pw" class="btn btn-primary" onclick="changePassword()">Update Password</button>
+
+            <div class="security-section">
+              <h4>Security</h4>
+              <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
+                Your password is encrypted with bcrypt before being stored in MongoDB. We never store plain-text passwords.
+              </p>
+              <button class="btn btn-ghost small full" onclick="handleLogout()">Sign Out of All Sessions</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ══ MODALS ══ -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+
+    <!-- Course Modal -->
+    <div id="modal-course" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="course-modal-title">Add Course</h3>
+        <button onclick="closeAllModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-course-id"/>
+        <div class="field">
+          <label>Course Name *</label>
+          <input type="text" id="course-name" placeholder="e.g. Calculus II"/>
+        </div>
+        <div class="field">
+          <label>Course Code</label>
+          <input type="text" id="course-code" placeholder="e.g. MATH 201"/>
+        </div>
+        <div class="field">
+          <label>Instructor</label>
+          <input type="text" id="course-instructor" placeholder="Prof. Smith"/>
+        </div>
+        <div class="field">
+          <label>Color</label>
+          <div class="color-swatches" id="color-swatches"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeAllModals()">Cancel</button>
+        <button id="btn-save-course" class="btn btn-primary" onclick="saveCourse()">Save Course</button>
+      </div>
+    </div>
+
+    <!-- Assignment Modal -->
+    <div id="modal-assignment" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="assignment-modal-title">Add Assignment</h3>
+        <button onclick="closeAllModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-assignment-id"/>
+        <div class="field">
+          <label>Title *</label>
+          <input type="text" id="assignment-title" placeholder="e.g. Chapter 5 Homework"/>
+        </div>
+        <div class="field">
+          <label>Course</label>
+          <select id="assignment-course"><option value="">— None —</option></select>
+        </div>
+        <div class="field">
+          <label>Due Date *</label>
+          <input type="date" id="assignment-due"/>
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <select id="assignment-priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="assignment-notes" placeholder="Any additional details…" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeAllModals()">Cancel</button>
+        <button id="btn-save-assignment" class="btn btn-primary" onclick="saveAssignment()">Save Assignment</button>
+      </div>
+    </div>
+
+    <!-- Session Modal (Add / Edit) -->
+    <div id="modal-session" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="session-modal-title">Add Study Session</h3>
+        <button onclick="closeAllModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-session-id"/>
+        <div class="field">
+          <label>Session Title *</label>
+          <input type="text" id="session-title" placeholder="e.g. Chapter 4 Review"/>
+        </div>
+        <div class="field">
+          <label>Course</label>
+          <select id="session-course"><option value="">— None —</option></select>
+        </div>
+        <div class="field">
+          <label>Date *</label>
+          <input type="date" id="session-date"/>
+        </div>
+        <div class="field" style="display:flex;gap:12px">
+          <div style="flex:1">
+            <label>Start Time *</label>
+            <input type="time" id="session-start"/>
+          </div>
+          <div style="flex:1">
+            <label>End Time *</label>
+            <input type="time" id="session-end"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="session-notes" rows="2" placeholder="Topics to cover…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeAllModals()">Cancel</button>
+        <button id="btn-save-session" class="btn btn-primary" onclick="saveSession()">Save Session</button>
+      </div>
+    </div>
+
+    <!-- Reschedule Modal -->
+    <div id="modal-reschedule" class="modal modal-sm hidden">
+      <div class="modal-header">
+        <h3>Reschedule Session</h3>
+        <button onclick="closeAllModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="reschedule-session-id"/>
+        <p id="reschedule-current" style="font-size:13px;color:var(--text-muted);margin-bottom:12px"></p>
+        <div class="field">
+          <label>New Date *</label>
+          <input type="date" id="reschedule-date"/>
+        </div>
+        <div class="field" style="display:flex;gap:12px">
+          <div style="flex:1">
+            <label>New Start Time *</label>
+            <input type="time" id="reschedule-start"/>
+          </div>
+          <div style="flex:1">
+            <label>New End Time *</label>
+            <input type="time" id="reschedule-end"/>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeAllModals()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmReschedule()">Reschedule</button>
+      </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="modal-confirm" class="modal modal-sm hidden">
+      <div class="modal-header">
+        <h3>Confirm Delete</h3>
+        <button onclick="closeAllModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message">Are you sure?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeAllModals()">Cancel</button>
+        <button class="btn btn-danger" id="confirm-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/courses.js"></script>
+  <script src="js/assignments.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/tips.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

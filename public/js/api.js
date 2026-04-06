@@ -1,0 +1,63 @@
+/* ==============================
+   api.js — HTTP client
+   ============================== */
+
+const API = {
+  base: '/api',
+
+  _token() { return localStorage.getItem('sf_token'); },
+
+  async _fetch(method, path, body) {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+    };
+    const token = this._token();
+    if (token) opts.headers['Authorization'] = `Bearer ${token}`;
+    if (body)  opts.body = JSON.stringify(body);
+
+    const res = await fetch(this.base + path, opts);
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  },
+
+  get:    (path)        => API._fetch('GET',    path),
+  post:   (path, body)  => API._fetch('POST',   path, body),
+  put:    (path, body)  => API._fetch('PUT',    path, body),
+  delete: (path)        => API._fetch('DELETE', path),
+
+  /* ── Auth ── */
+  login:          (email, password)            => API.post('/auth/login',          { email, password }),
+  register:       (name, email, password)      => API.post('/auth/register',       { name, email, password }),
+  forgotPassword: (email)                      => API.post('/auth/forgot-password',{ email }),
+  resetPassword:  (email, token, newPassword)  => API.post('/auth/reset-password', { email, token, newPassword }),
+  me:             ()                           => API.get('/auth/me'),
+
+  /* ── Courses ── */
+  getCourses:    ()         => API.get('/courses'),
+  createCourse:  (data)     => API.post('/courses', data),
+  updateCourse:  (id, data) => API.put(`/courses/${id}`, data),
+  deleteCourse:  (id)       => API.delete(`/courses/${id}`),
+
+  /* ── Assignments ── */
+  getAssignments:   (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return API.get('/assignments' + (qs ? '?' + qs : ''));
+  },
+  createAssignment: (data)     => API.post('/assignments', data),
+  updateAssignment: (id, data) => API.put(`/assignments/${id}`, data),
+  deleteAssignment: (id)       => API.delete(`/assignments/${id}`),
+
+  /* ── Schedule ── */
+  getSchedule:       (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return API.get('/schedule' + (qs ? '?' + qs : ''));
+  },
+  createSession:     (data)     => API.post('/schedule', data),
+  updateSession:     (id, data) => API.put(`/schedule/${id}`, data),
+  rescheduleSession: (id, data) => API.put(`/schedule/${id}/reschedule`, data),
+  deleteSession:     (id)       => API.delete(`/schedule/${id}`),
+  getStudyTips:      ()         => API.get('/schedule/tips'),
+};
