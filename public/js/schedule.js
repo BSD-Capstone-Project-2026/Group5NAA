@@ -189,9 +189,31 @@ async function toggleSessionComplete(id, completed) {
     const updated = await API.updateSession(id, { completed });
     appState.sessions = appState.sessions.map(s => s._id === id ? updated : s);
     renderScheduleView();
-    toast(completed ? 'Session marked complete! 🎉' : 'Session marked pending.', 'success');
+    if (completed) {
+      notifyStreakProgress();
+    } else {
+      toast('Session marked pending.', 'success');
+    }
   } catch (err) {
     toast(err.message, 'error');
+  }
+}
+
+/* ── Motivational Notifications ──
+   User Story: motivational notifications when completing study sessions
+   consistently, so students build good habits (RaiAnisha). Fires a
+   celebratory toast every time, and a bigger one at streak milestones. */
+const STREAK_MILESTONES = [3, 5, 7, 10, 14, 21, 30, 60, 100];
+
+function notifyStreakProgress() {
+  const streak = computeStudyStreak(appState.sessions);
+
+  if (STREAK_MILESTONES.includes(streak)) {
+    toast(`🔥 ${streak}-day study streak! Keep the momentum going!`, 'success');
+  } else if (streak > 1) {
+    toast(`Session complete! 🔥 ${streak}-day streak going strong.`, 'success');
+  } else {
+    toast('Session marked complete! 🎉 Great start — keep it up tomorrow!', 'success');
   }
 }
 

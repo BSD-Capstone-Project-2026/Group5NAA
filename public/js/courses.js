@@ -99,6 +99,7 @@ function renderCourses() {
   grid.innerHTML = courses.map(c => {
     const total = appState.assignments.filter(a => a.courseId === c._id).length;
     const done  = appState.assignments.filter(a => a.courseId === c._id && a.done).length;
+    const pct   = total > 0 ? Math.round((done / total) * 100) : 0;
     return `
       <div class="course-card" style="border-left-color:${c.color}">
         <div class="course-code" style="color:${c.color}">${escHtml(c.code || '—')}</div>
@@ -108,6 +109,10 @@ function renderCourses() {
           <span>📋 ${total} assignment${total !== 1 ? 's' : ''}</span>
           <span>✅ ${done} done</span>
         </div>
+        <div class="course-progress" title="${pct}% of assignments complete">
+          <div class="course-progress-bar" style="width:${pct}%;background:${c.color}"></div>
+        </div>
+        <div class="course-progress-label">${pct}% complete</div>
         <div class="course-actions">
           <button class="btn btn-ghost small" onclick="openCourseModal('${c._id}')">Edit</button>
           <button class="btn btn-ghost small" style="color:var(--red)" onclick="confirmDeleteCourse('${c._id}')">Delete</button>

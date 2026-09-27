@@ -15,12 +15,14 @@ function openAssignmentModal(assignmentId) {
     if (!a) return;
     document.getElementById('assignment-title').value    = a.title;
     document.getElementById('assignment-course').value   = a.courseId || '';
+    document.getElementById('assignment-type').value     = a.type || 'assignment';
     document.getElementById('assignment-due').value      = a.due || '';
     document.getElementById('assignment-priority').value = a.priority || 'medium';
     document.getElementById('assignment-notes').value    = a.notes || '';
   } else {
     document.getElementById('assignment-title').value    = '';
     document.getElementById('assignment-course').value   = '';
+    document.getElementById('assignment-type').value     = 'assignment';
     document.getElementById('assignment-due').value      = '';
     document.getElementById('assignment-priority').value = 'medium';
     document.getElementById('assignment-notes').value    = '';
@@ -39,6 +41,7 @@ async function saveAssignment() {
   const payload = {
     title,
     courseId: document.getElementById('assignment-course').value || null,
+    type:     document.getElementById('assignment-type').value,
     due,
     priority: document.getElementById('assignment-priority').value,
     notes:    document.getElementById('assignment-notes').value.trim(),
@@ -136,9 +139,10 @@ function assignmentItemHtml(a) {
     <div class="assignment-item${a.done ? ' done' : ''}">
       <div class="assignment-check" onclick="toggleDone('${a._id}')">${a.done ? '✓' : ''}</div>
       <div class="assignment-info">
-        <div class="assignment-title">${escHtml(a.title)}</div>
+        <div class="assignment-title">${a.type === 'exam' ? '🎓 ' : ''}${escHtml(a.title)}</div>
         <div class="assignment-meta">
           ${course ? `<span class="course-chip" style="color:${course.color};border-color:${course.color}33;background:${course.color}18">${escHtml(course.name)}</span>` : ''}
+          ${a.type === 'exam' ? '<span class="priority-badge priority-high">exam</span>' : ''}
           <span class="priority-badge priority-${a.priority}">${a.priority}</span>
           <span class="${ddClass}">📅 ${ddLabel}</span>
           ${a.notes ? `<span title="${escHtml(a.notes)}">📝</span>` : ''}

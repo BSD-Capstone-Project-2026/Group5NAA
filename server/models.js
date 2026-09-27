@@ -53,11 +53,11 @@ const assignmentSchema = new mongoose.Schema({
   title:    { type: String, required: true, trim: true },
   due:      { type: String, required: true },   // stored as YYYY-MM-DD string
   priority: { type: String, enum: ['low','medium','high'], default: 'medium' },
+  type:     { type: String, enum: ['assignment','exam'], default: 'assignment' },
   notes:    { type: String, default: '' },
   done:     { type: Boolean, default: false },
 }, { timestamps: true });
 
-<<<<<<< HEAD
 /* ══════════════════════════════════
    STUDY SCHEDULE
 ══════════════════════════════════ */
@@ -81,10 +81,3 @@ const Assignment   = mongoose.model('Assignment',    assignmentSchema);
 const StudySession = mongoose.model('StudySession',  studySessionSchema);
 
 module.exports = { User, Course, Assignment, StudySession };
-=======
-const User       = mongoose.model('User',       userSchema);
-const Course     = mongoose.model('Course',     courseSchema);
-const Assignment = mongoose.model('Assignment', assignmentSchema);
-
-module.exports = { User, Course, Assignment };
->>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041

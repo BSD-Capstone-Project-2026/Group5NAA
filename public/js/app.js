@@ -7,10 +7,7 @@ const appState = {
   user:        null,
   courses:     [],
   assignments: [],
-<<<<<<< HEAD
   sessions:    [],   // study schedule sessions
-=======
->>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -40,11 +37,8 @@ async function initApp(user) {
   document.getElementById('user-avatar').textContent        = user.name.charAt(0).toUpperCase();
 
   // Load all data from MongoDB
-<<<<<<< HEAD
   await Promise.all([loadCourses(), loadAssignments(), loadSessions()]);
-=======
   await Promise.all([loadCourses(), loadAssignments()]);
->>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041
 
   switchView('dashboard', document.querySelector('.nav-item[data-view="dashboard"]'));
 
@@ -71,7 +65,6 @@ async function loadAssignments() {
   }
 }
 
-<<<<<<< HEAD
 async function loadSessions() {
   try {
     // Load a wider window: 4 weeks back and 8 weeks ahead
@@ -86,8 +79,6 @@ async function loadSessions() {
   }
 }
 
-=======
->>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041
 // Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeAllModals();

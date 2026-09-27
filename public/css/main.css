@@ -251,6 +251,9 @@ a:hover { text-decoration: underline; }
 .course-name { font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 6px; }
 .course-instructor { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
 .course-stats { display: flex; gap: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+.course-progress { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+.course-progress-bar { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.course-progress-label { font-size: 11px; color: var(--text-muted); margin-bottom: 14px; }
 .course-actions { display: flex; gap: 8px; }
 
 /* ── Assignments ── */
@@ -376,7 +379,6 @@ a:hover { text-decoration: underline; }
   .header-actions { width: 100%; }
   .header-actions .btn-primary { flex: 1; }
 }
-<<<<<<< HEAD
 
 /* ══════════════════════════════════
    STUDY SCHEDULE
@@ -591,5 +593,3 @@ a:hover { text-decoration: underline; }
 @media (max-width: 600px) {
   .tips-stats-bar { flex-direction: column; }
 }
-=======
->>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041

@@ -7,6 +7,7 @@ function renderDashboard() {
   renderStats();
   renderUpcoming();
   renderCoursesMini();
+  renderExamReminders();
 }
 
 function updateGreeting() {
@@ -27,11 +28,14 @@ function renderStats() {
   const dueSoon  = pending.filter(a => { const d = daysUntil(a.due); return d >= 0 && d <= 3; });
   const urgentCount = dueSoon.length + overdue.length;
 
+  const streak = computeStudyStreak(appState.sessions);
+
   const stats = [
     { label: 'Total Courses',   value: courses.length,    sub: 'enrolled',         color: 'var(--accent)' },
     { label: 'Pending',         value: pending.length,    sub: 'assignments',      color: 'var(--blue)' },
     { label: 'Completed',       value: done.length,       sub: 'assignments',      color: 'var(--green)' },
     { label: 'Due Soon',        value: urgentCount,       sub: overdue.length > 0 ? `${overdue.length} overdue` : 'within 3 days', color: overdue.length ? 'var(--red)' : 'var(--yellow)' },
+    { label: 'Study Streak',    value: streak,            sub: streak === 1 ? 'day' : 'days in a row', color: streak > 0 ? 'var(--accent)' : 'var(--text-muted)' },
   ];
   document.getElementById('stats-row').innerHTML = stats.map(s => `
     <div class="stat-card">
@@ -63,6 +67,79 @@ function renderUpcoming() {
     return `
       <div class="item-row">
         <div class="item-dot" style="background:${course ? course.color : 'var(--text-faint)'}"></div>
+        <div class="item-main">
+          <div class="item-name">${escHtml(a.title)}</div>
+          <div class="item-sub">${course ? escHtml(course.name) : 'No course'}</div>
+        </div>
+        <div class="item-tag ${ddClass}">${ddLabel}</div>
+      </div>`;
+  }).join('');
+}
+
+/* ── Study Streak ──
+   User Story: Motivational notifications when completing study sessions
+   consistently, so students build good habits (RaiAnisha). Counts the
+   number of consecutive days (ending today or yesterday) that have at
+   least one completed study session. */
+function computeStudyStreak(sessions) {
+  if (!sessions || !sessions.length) return 0;
+
+  const completedDates = new Set(
+    sessions.filter(s => s.completed).map(s => s.date)
+  );
+  if (!completedDates.size) return 0;
+
+  const dayMs = 24 * 60 * 60 * 1000;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Streak counts backwards from today. If nothing was completed today,
+  // it can still count from yesterday (so the streak doesn't reset to 0
+  // the moment midnight passes before today's session is logged).
+  let cursor = new Date(today);
+  if (!completedDates.has(toDateStr(cursor))) {
+    cursor = new Date(today.getTime() - dayMs);
+    if (!completedDates.has(toDateStr(cursor))) return 0;
+  }
+
+  let streak = 0;
+  while (completedDates.has(toDateStr(cursor))) {
+    streak++;
+    cursor = new Date(cursor.getTime() - dayMs);
+  }
+  return streak;
+}
+
+/* ── Exam Reminders ──
+   User Story: reminders for upcoming exams so students can prepare in
+   advance (janvippatel). Surfaces assignments of type "exam" due within
+   the next 14 days (or overdue), soonest first. */
+function renderExamReminders() {
+  const el      = document.getElementById('exams-list');
+  const countEl = document.getElementById('exams-count');
+  if (!el) return;
+
+  const exams = appState.assignments
+    .filter(a => a.type === 'exam' && !a.done)
+    .filter(a => daysUntil(a.due) <= 14)
+    .sort((a, b) => (a.due || '').localeCompare(b.due || ''));
+
+  countEl.textContent = exams.length;
+  countEl.className   = 'badge' + (exams.length === 0 ? ' zero' : '');
+
+  if (!exams.length) {
+    el.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px 0;font-size:13px">No exams in the next 2 weeks 📚</div>';
+    return;
+  }
+
+  el.innerHTML = exams.map(a => {
+    const course  = appState.courses.find(c => c._id === a.courseId);
+    const days    = daysUntil(a.due);
+    const ddClass = dueDateClass(a.due);
+    const ddLabel = days < 0 ? 'Overdue' : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
+    return `
+      <div class="item-row">
+        <div class="item-dot" style="background:${course ? course.color : 'var(--red)'}"></div>
         <div class="item-main">
           <div class="item-name">${escHtml(a.title)}</div>
           <div class="item-sub">${course ? escHtml(course.name) : 'No course'}</div>

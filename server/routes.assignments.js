@@ -23,13 +23,13 @@ router.get('/', async (req, res) => {
 /* ── POST /api/assignments ── */
 router.post('/', async (req, res) => {
   try {
-    const { title, courseId, due, priority, notes } = req.body;
+    const { title, courseId, due, priority, notes, type } = req.body;
     if (!title) return res.status(400).json({ error: 'Title is required.' });
     if (!due)   return res.status(400).json({ error: 'Due date is required.' });
 
     const assignment = await Assignment.create({
       userId: req.user._id,
-      title, due, priority, notes,
+      title, due, priority, notes, type,
       courseId: courseId || null,
     });
     res.status(201).json(assignment);
@@ -41,7 +41,7 @@ router.post('/', async (req, res) => {
 /* ── PUT /api/assignments/:id ── */
 router.put('/:id', async (req, res) => {
   try {
-    const { title, courseId, due, priority, notes, done } = req.body;
+    const { title, courseId, due, priority, notes, done, type } = req.body;
     if (title !== undefined && !title)
       return res.status(400).json({ error: 'Title cannot be empty.' });
 
@@ -52,6 +52,7 @@ router.put('/:id', async (req, res) => {
     if (priority !== undefined) update.priority = priority;
     if (notes    !== undefined) update.notes    = notes;
     if (done     !== undefined) update.done     = done;
+    if (type     !== undefined) update.type     = type;
 
     const assignment = await Assignment.findOneAndUpdate(
       { _id: req.params.id, userId: req.user._id },

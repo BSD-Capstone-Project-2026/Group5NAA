@@ -49,7 +49,6 @@ const API = {
   createAssignment: (data)     => API.post('/assignments', data),
   updateAssignment: (id, data) => API.put(`/assignments/${id}`, data),
   deleteAssignment: (id)       => API.delete(`/assignments/${id}`),
-<<<<<<< HEAD
 
   /* ── Schedule ── */
   getSchedule:       (params = {}) => {
@@ -61,6 +60,4 @@ const API = {
   rescheduleSession: (id, data) => API.put(`/schedule/${id}/reschedule`, data),
   deleteSession:     (id)       => API.delete(`/schedule/${id}`),
   getStudyTips:      ()         => API.get('/schedule/tips'),
-=======
->>>>>>> 07f531740cf9ef6e7717a7ec32e102f8ffdf4041
 };
