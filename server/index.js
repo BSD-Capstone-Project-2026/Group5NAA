@@ -14,6 +14,15 @@ app.use(express.urlencoded({ extended: true }));
 // ── Static frontend ─────────────────────────
 app.use(express.static(path.join(__dirname, '../public')));
 
+// ── Health check ────────────────────────────
+app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date() }));
+
+// ── Connect to MongoDB before any API route (works locally and on serverless hosts like Vercel) ──
+app.use('/api', async (req, res, next) => {
+  try { await connectDB(); next(); }
+  catch (err) { res.status(500).json({ error: 'Database connection failed. Check MONGO_URI and Atlas network access.' }); }
+});
+
 // ── API Routes ──────────────────────────────
 app.use('/api/auth',        require('./routes.auth'));
 app.use('/api/courses',     require('./routes.courses'));
@@ -22,9 +31,6 @@ app.use('/api/schedule',    require('./routes.schedule'));
 app.use('/api/recurring',   require('./routes.recurring'));
 app.use('/api/flashcards',  require('./routes.flashcards'));
 app.use('/api/ai',          require('./routes.ai'));
-
-// ── Health check ────────────────────────────
-app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date() }));
 
 // ── Catch-all: serve frontend ────────────────
 app.get('*', (req, res) => {
@@ -41,8 +47,12 @@ app.use((err, req, res, next) => {
 // ── Start ───────────────────────────────────
 const PORT = process.env.PORT || 3000;
 
-connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`🚀  StudyFlow running at http://localhost:${PORT}`);
-  });
-});
+// Only start a listener when run directly (npm start / npm run dev).
+// On Vercel the app is imported by api/index.js and handled as a serverless function.
+if (require.main === module) {
+  connectDB()
+    .then(() => app.listen(PORT, () => console.log(`🚀  StudyFlow running at http://localhost:${PORT}`)))
+    .catch(() => process.exit(1));
+}
+
+module.exports = app;
