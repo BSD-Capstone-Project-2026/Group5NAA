@@ -73,6 +73,7 @@ function confirmDeleteCourse(courseId) {
       await API.deleteCourse(courseId);
       appState.courses      = appState.courses.filter(c => c._id !== courseId);
       appState.assignments  = appState.assignments.filter(a => a.courseId !== courseId);
+      appState.flashcards   = (appState.flashcards || []).filter(f => f.courseId !== courseId);
       toast('Course deleted.', 'success');
       closeAllModals();
       renderCourses();
@@ -129,6 +130,16 @@ function refreshCourseSelects() {
 
   const sel = document.getElementById('assignment-course');
   if (sel) sel.innerHTML = base + opts;
+
+  // Selects used by the recurring / flashcard / breakdown features (keep current choice)
+  [['recurring-course', base], ['bd-course', base], ['fc-course', '<option value="">— Choose a course —</option>'],
+   ['fc-filter-course', '<option value="">All courses</option>']].forEach(([id, first]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.value;
+    el.innerHTML = first + opts;
+    if (prev && courses.some(c => c._id === prev)) el.value = prev;
+  });
 
   const filterSel = document.getElementById('filter-course');
   if (filterSel) {

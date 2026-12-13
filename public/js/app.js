@@ -8,6 +8,11 @@ const appState = {
   courses:     [],
   assignments: [],
   sessions:    [],   // study schedule sessions
+  recurring:   [],   // recurring task rules
+  occurrences: [],   // generated recurring task instances (upcoming / completed)
+  dashOccurrences: { pending: [], completed: [] },  // recurring assignment/exam instances for the dashboard
+  schedOccurrences: [],  // recurring instances for the week shown on the Schedule page
+  flashcards:  [],   // saved flashcards
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -37,8 +42,7 @@ async function initApp(user) {
   document.getElementById('user-avatar').textContent        = user.name.charAt(0).toUpperCase();
 
   // Load all data from MongoDB
-  await Promise.all([loadCourses(), loadAssignments(), loadSessions()]);
-  await Promise.all([loadCourses(), loadAssignments()]);
+  await Promise.all([loadCourses(), loadAssignments(), loadSessions(), loadDashOccurrences()]);
 
   switchView('dashboard', document.querySelector('.nav-item[data-view="dashboard"]'));
 
@@ -62,6 +66,20 @@ async function loadAssignments() {
     appState.assignments = await API.getAssignments();
   } catch (err) {
     console.error('loadAssignments:', err);
+  }
+}
+
+/* Recurring assignments/exams for the dashboard (overdue + next 14 days, plus completed for the stats) */
+async function loadDashOccurrences() {
+  try {
+    const keep = (o) => o.type === 'assignment' || o.type === 'exam';
+    const [pending, completed] = await Promise.all([
+      API.getOccurrences('upcoming'),
+      API.getOccurrences('completed'),
+    ]);
+    appState.dashOccurrences = { pending: pending.filter(keep), completed: completed.filter(keep) };
+  } catch (err) {
+    console.error('loadDashOccurrences:', err);
   }
 }
 

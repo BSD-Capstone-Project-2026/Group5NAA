@@ -19,6 +19,9 @@ app.use('/api/auth',        require('./routes.auth'));
 app.use('/api/courses',     require('./routes.courses'));
 app.use('/api/assignments', require('./routes.assignments'));
 app.use('/api/schedule',    require('./routes.schedule'));
+app.use('/api/recurring',   require('./routes.recurring'));
+app.use('/api/flashcards',  require('./routes.flashcards'));
+app.use('/api/ai',          require('./routes.ai'));
 
 // ── Health check ────────────────────────────
 app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date() }));

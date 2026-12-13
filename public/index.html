@@ -181,6 +181,15 @@
         <a href="#" class="nav-item" data-view="schedule"    onclick="switchView('schedule',this);return false">
           <span class="nav-icon">📅</span> Study Schedule
         </a>
+        <a href="#" class="nav-item" data-view="recurring"   onclick="switchView('recurring',this);return false">
+          <span class="nav-icon">🔁</span> Recurring Tasks
+        </a>
+        <a href="#" class="nav-item" data-view="flashcards"  onclick="switchView('flashcards',this);return false">
+          <span class="nav-icon">🃏</span> Flashcards
+        </a>
+        <a href="#" class="nav-item" data-view="breakdown"   onclick="switchView('breakdown',this);return false">
+          <span class="nav-icon">🧩</span> Assignment Breakdown
+        </a>
         <a href="#" class="nav-item" data-view="tips"        onclick="switchView('tips',this);return false">
           <span class="nav-icon">💡</span> Study Tips
         </a>
@@ -303,6 +312,127 @@
           </div>
         </div>
         <div id="schedule-grid" class="schedule-week-grid"></div>
+      </div>
+
+      <!-- RECURRING TASKS (#158) -->
+      <div id="view-recurring" class="view">
+        <div class="view-header">
+          <div>
+            <h2>Recurring Tasks</h2>
+            <p class="view-sub">Set a task up once — upcoming tasks are generated for you automatically.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openRecurringModal()">+ New Recurring Task</button>
+        </div>
+        <div class="tab-group">
+          <button class="tab-btn active" data-rtab="upcoming"  onclick="setRecurringTab('upcoming')">Upcoming</button>
+          <button class="tab-btn"        data-rtab="completed" onclick="setRecurringTab('completed')">Completed</button>
+          <button class="tab-btn"        data-rtab="rules"     onclick="setRecurringTab('rules')">Manage Recurring</button>
+        </div>
+        <div id="recurring-content"></div>
+      </div>
+
+      <!-- FLASHCARDS (#159) -->
+      <div id="view-flashcards" class="view">
+        <div class="view-header">
+          <div>
+            <h2>Flashcards</h2>
+            <p class="view-sub">Paste your course notes and let AI turn them into flashcards.</p>
+          </div>
+        </div>
+
+        <section class="card ai-card">
+          <div class="card-header"><h3>✨ Generate from notes</h3></div>
+          <div class="field">
+            <label>Course notes</label>
+            <textarea id="fc-notes" rows="7" maxlength="20000" placeholder="Paste or type your notes here…"></textarea>
+          </div>
+          <div class="inline-fields">
+            <div class="field">
+              <label>Save under course</label>
+              <select id="fc-course"><option value="">— Choose a course —</option></select>
+            </div>
+            <div class="field">
+              <label>Number of cards</label>
+              <select id="fc-count">
+                <option value="5">5</option><option value="8" selected>8</option>
+                <option value="12">12</option><option value="20">20</option>
+              </select>
+            </div>
+            <div class="field field-btn">
+              <button id="btn-fc-generate" class="btn btn-primary" onclick="generateFlashcards()">Generate Flashcards</button>
+            </div>
+          </div>
+          <div id="fc-error" class="alert alert-error hidden"></div>
+        </section>
+
+        <section id="fc-preview" class="card ai-card hidden">
+          <div class="card-header">
+            <h3>Generated flashcards <span class="badge" id="fc-preview-count">0</span></h3>
+            <div class="header-actions">
+              <button class="btn btn-ghost small" onclick="discardGeneratedFlashcards()">Discard</button>
+              <button id="btn-fc-save" class="btn btn-primary small" onclick="saveGeneratedFlashcards()">Save to course</button>
+            </div>
+          </div>
+          <p id="fc-source-note" class="field-hint" style="margin:-6px 0 12px"></p>
+          <div id="fc-preview-list" class="gen-list"></div>
+        </section>
+
+        <section class="card ai-card">
+          <div class="card-header">
+            <h3>Saved flashcards <span class="badge" id="fc-saved-count">0</span></h3>
+            <div class="header-actions">
+              <select id="fc-filter-course" class="select-sm" onchange="renderSavedFlashcards()">
+                <option value="">All courses</option>
+              </select>
+              <button class="btn btn-primary small" onclick="startFlashcardReview()">▶ Review</button>
+            </div>
+          </div>
+          <div id="fc-saved-list" class="gen-list"></div>
+        </section>
+      </div>
+
+      <!-- ASSIGNMENT BREAKDOWN (#160) -->
+      <div id="view-breakdown" class="view">
+        <div class="view-header">
+          <div>
+            <h2>Assignment Breakdown</h2>
+            <p class="view-sub">Turn a big assignment into smaller tasks with suggested deadlines.</p>
+          </div>
+        </div>
+
+        <section class="card ai-card">
+          <div class="card-header"><h3>🧩 Break down an assignment</h3></div>
+          <div class="field">
+            <label>Assignment instructions *</label>
+            <textarea id="bd-instructions" rows="7" maxlength="10000" placeholder="Paste the assignment instructions or describe what you need to do…"></textarea>
+          </div>
+          <div class="inline-fields">
+            <div class="field">
+              <label>Final due date</label>
+              <input type="date" id="bd-due"/>
+            </div>
+            <div class="field">
+              <label>Course</label>
+              <select id="bd-course"><option value="">— None —</option></select>
+            </div>
+            <div class="field field-btn">
+              <button id="btn-bd-generate" class="btn btn-primary" onclick="generateBreakdown()">Break It Down</button>
+            </div>
+          </div>
+          <div id="bd-error" class="alert alert-error hidden"></div>
+        </section>
+
+        <section id="bd-preview" class="card ai-card hidden">
+          <div class="card-header">
+            <h3>Suggested tasks <span class="badge" id="bd-preview-count">0</span></h3>
+            <div class="header-actions">
+              <button class="btn btn-ghost small" onclick="discardBreakdown()">Discard</button>
+              <button id="btn-bd-save" class="btn btn-primary small" onclick="saveBreakdown()">Save to my task list</button>
+            </div>
+          </div>
+          <p id="bd-source-note" class="field-hint" style="margin:-6px 0 12px"></p>
+          <div id="bd-preview-list" class="gen-list"></div>
+        </section>
       </div>
 
       <!-- STUDY TIPS -->
@@ -541,6 +671,96 @@
       </div>
     </div>
 
+    <!-- Recurring Task Modal -->
+    <div id="modal-recurring" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="recurring-modal-title">New Recurring Task</h3>
+        <button onclick="closeAllModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-recurring-id"/>
+        <div class="field">
+          <label>Title *</label>
+          <input type="text" id="recurring-title" placeholder="e.g. Review lecture notes"/>
+        </div>
+        <div class="field">
+          <label>Type</label>
+          <select id="recurring-type">
+            <option value="study">📖 Study task</option>
+            <option value="assignment">📝 Assignment</option>
+            <option value="exam">🎓 Exam</option>
+          </select>
+          <small style="color:var(--text-muted);font-size:11px">Assignments and exams also show on the Dashboard and Schedule.</small>
+        </div>
+        <div class="field">
+          <label>Course</label>
+          <select id="recurring-course"><option value="">— None —</option></select>
+        </div>
+        <div class="field">
+          <label>Repeats</label>
+          <select id="recurring-frequency" onchange="updateRecurringFormVisibility()">
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </div>
+        <div id="recurring-custom-row" class="field hidden">
+          <label>Every</label>
+          <div style="display:flex;gap:10px">
+            <input type="number" id="recurring-interval" min="1" max="365" value="2" style="flex:1"/>
+            <select id="recurring-unit" style="flex:1" onchange="updateRecurringFormVisibility()">
+              <option value="days">day(s)</option>
+              <option value="weeks">week(s)</option>
+            </select>
+          </div>
+        </div>
+        <div id="recurring-days-row" class="field hidden">
+          <label>On these days</label>
+          <div class="weekday-picker" id="recurring-weekdays"></div>
+        </div>
+        <div class="field" style="display:flex;gap:12px">
+          <div style="flex:1">
+            <label>Start Date *</label>
+            <input type="date" id="recurring-start"/>
+          </div>
+          <div style="flex:1">
+            <label>End Date (optional)</label>
+            <input type="date" id="recurring-end"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="recurring-notes" rows="2" placeholder="Details…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeAllModals()">Cancel</button>
+        <button id="btn-save-recurring" class="btn btn-primary" onclick="saveRecurring()">Save</button>
+      </div>
+    </div>
+
+    <!-- Flashcard Review Modal -->
+    <div id="modal-fc-review" class="modal hidden" style="max-width:560px">
+      <div class="modal-header">
+        <h3>Review Flashcards <span id="fc-review-progress" class="field-hint" style="margin-left:8px"></span></h3>
+        <button onclick="closeAllModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="fc-review-card" class="fc-flip" onclick="flipReviewCard()" title="Click to flip">
+          <div id="fc-review-label" class="fc-flip-label">Question</div>
+          <div id="fc-review-text" class="fc-flip-text"></div>
+        </div>
+        <p class="field-hint" style="text-align:center;margin-top:10px">Click the card to flip it</p>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between">
+        <button class="btn btn-ghost small" onclick="shuffleReview()">🔀 Shuffle</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="stepReview(-1)">← Prev</button>
+          <button class="btn btn-primary" onclick="stepReview(1)">Next →</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Confirm Delete Modal -->
     <div id="modal-confirm" class="modal modal-sm hidden">
       <div class="modal-header">
@@ -567,6 +787,9 @@
   <script src="js/assignments.js"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/schedule.js"></script>
+  <script src="js/recurring.js"></script>
+  <script src="js/flashcards.js"></script>
+  <script src="js/breakdown.js"></script>
   <script src="js/tips.js"></script>
   <script src="js/app.js"></script>
   <script src="js/account.js"></script>

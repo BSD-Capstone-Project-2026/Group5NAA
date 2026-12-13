@@ -16,13 +16,16 @@ function switchView(view, clickedEl) {
   }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + view).classList.add('active');
-  const titles = { dashboard: 'Dashboard', courses: 'My Courses', assignments: 'Assignments', grouped: 'Grouped View', schedule: 'Study Schedule', tips: 'Study Tips', account: 'My Account' };
+  const titles = { dashboard: 'Dashboard', courses: 'My Courses', assignments: 'Assignments', grouped: 'Grouped View', schedule: 'Study Schedule', recurring: 'Recurring Tasks', flashcards: 'Flashcards', breakdown: 'Assignment Breakdown', tips: 'Study Tips', account: 'My Account' };
   document.getElementById('view-title').textContent = titles[view] || '';
-  if (view === 'dashboard')   renderDashboard();
+  if (view === 'dashboard')   { renderDashboard(); loadDashOccurrences().then(() => { if (document.getElementById('view-dashboard').classList.contains('active')) renderDashboard(); }); }
   if (view === 'courses')     renderCourses();
   if (view === 'assignments') renderAssignments();
   if (view === 'grouped')     renderGrouped();
   if (view === 'schedule')    renderScheduleView();
+  if (view === 'recurring')   renderRecurringView();
+  if (view === 'flashcards')  renderFlashcardsView();
+  if (view === 'breakdown')   renderBreakdownView();
   if (view === 'tips')        loadTips();
   if (view === 'account')     renderAccount();
   if (window.innerWidth < 768) closeSidebar();
