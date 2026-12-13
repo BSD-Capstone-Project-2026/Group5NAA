@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const auth   = require('./middleware');
-const { Course, Assignment } = require('./models');
+const { Course, Assignment, Flashcard, RecurringTask, TaskOccurrence } = require('./models');
 
 // All routes require auth
 router.use(auth);
@@ -57,6 +57,10 @@ router.delete('/:id', async (req, res) => {
 
     // Cascade: remove all assignments for this course
     await Assignment.deleteMany({ courseId: req.params.id, userId: req.user._id });
+    await Flashcard.deleteMany({ courseId: req.params.id, userId: req.user._id });
+    // Recurring tasks / history keep existing but are detached from the deleted course
+    await RecurringTask.updateMany({ courseId: req.params.id, userId: req.user._id }, { courseId: null });
+    await TaskOccurrence.updateMany({ courseId: req.params.id, userId: req.user._id }, { courseId: null });
 
     res.json({ message: 'Course and its assignments deleted.' });
   } catch (err) {

@@ -60,4 +60,23 @@ const API = {
   rescheduleSession: (id, data) => API.put(`/schedule/${id}/reschedule`, data),
   deleteSession:     (id)       => API.delete(`/schedule/${id}`),
   getStudyTips:      ()         => API.get('/schedule/tips'),
+
+  /* ── Recurring tasks ── */
+  getRecurring:        ()         => API.get('/recurring'),
+  createRecurring:     (data)     => API.post('/recurring', data),
+  updateRecurring:     (id, data) => API.put(`/recurring/${id}`, data),
+  deleteRecurring:     (id)       => API.delete(`/recurring/${id}`),
+  getOccurrences:      (status)   => API.get(`/recurring/occurrences?status=${status}`),
+  getOccurrencesRange: (from, to) => API.get(`/recurring/occurrences?from=${from}&to=${to}`),
+  setOccurrenceDone:   (id, completed) => API.put(`/recurring/occurrences/${id}`, { completed }),
+
+  /* ── Flashcards ── */
+  getFlashcards:       (courseId) => API.get('/flashcards' + (courseId ? `?courseId=${courseId}` : '')),
+  saveFlashcards:      (courseId, cards) => API.post('/flashcards', { courseId, cards }),
+  deleteFlashcard:     (id)       => API.delete(`/flashcards/${id}`),
+
+  /* ── AI ── */
+  aiFlashcards:        (notes, count)            => API.post('/ai/flashcards', { notes, count }),
+  aiBreakdown:         (instructions, dueDate)   => API.post('/ai/breakdown', { instructions, dueDate }),
+  saveTasksBulk:       (courseId, tasks)         => API.post('/assignments/bulk', { courseId, tasks }),
 };

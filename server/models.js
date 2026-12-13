@@ -75,9 +75,56 @@ const studySessionSchema = new mongoose.Schema({
   originalEndTime:  { type: String, default: null },
 }, { timestamps: true });
 
+
+/* ══════════════════════════════════
+   RECURRING TASKS  (#158)
+══════════════════════════════════ */
+const recurringTaskSchema = new mongoose.Schema({
+  userId:     { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  courseId:   { type: mongoose.Schema.Types.ObjectId, ref: 'Course', default: null },
+  title:      { type: String, required: true, trim: true },
+  type:       { type: String, enum: ['study', 'assignment', 'exam'], default: 'study' },
+  notes:      { type: String, default: '' },
+  frequency:  { type: String, enum: ['daily', 'weekly', 'custom'], required: true },
+  interval:   { type: Number, default: 1, min: 1, max: 365 },        // custom: every N units
+  unit:       { type: String, enum: ['days', 'weeks'], default: 'days' }, // custom only
+  daysOfWeek: { type: [Number], default: [] },                       // 0=Sun … 6=Sat (weekly / custom-weeks)
+  startDate:  { type: String, required: true },                      // YYYY-MM-DD
+  endDate:    { type: String, default: null },                       // optional YYYY-MM-DD
+}, { timestamps: true });
+
+// One generated instance of a recurring task on a specific date.
+// Title/courseId are snapshotted so completed history survives edits/deletes of the rule.
+const taskOccurrenceSchema = new mongoose.Schema({
+  userId:      { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  recurringId: { type: mongoose.Schema.Types.ObjectId, ref: 'RecurringTask', default: null, index: true },
+  courseId:    { type: mongoose.Schema.Types.ObjectId, ref: 'Course', default: null },
+  title:       { type: String, required: true },
+  type:        { type: String, enum: ['study', 'assignment', 'exam'], default: 'study' },
+  notes:       { type: String, default: '' },
+  date:        { type: String, required: true },                     // YYYY-MM-DD
+  completed:   { type: Boolean, default: false },
+  completedAt: { type: Date, default: null },
+}, { timestamps: true });
+taskOccurrenceSchema.index({ recurringId: 1, date: 1 }, { unique: true, partialFilterExpression: { recurringId: { $type: 'objectId' } } });
+
+/* ══════════════════════════════════
+   FLASHCARDS  (#159)
+══════════════════════════════════ */
+const flashcardSchema = new mongoose.Schema({
+  userId:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  courseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', required: true, index: true },
+  question: { type: String, required: true, trim: true },
+  answer:   { type: String, required: true, trim: true },
+}, { timestamps: true });
+
+const RecurringTask  = mongoose.model('RecurringTask',  recurringTaskSchema);
+const TaskOccurrence = mongoose.model('TaskOccurrence', taskOccurrenceSchema);
+const Flashcard      = mongoose.model('Flashcard',      flashcardSchema);
+
 const User         = mongoose.model('User',          userSchema);
 const Course       = mongoose.model('Course',        courseSchema);
 const Assignment   = mongoose.model('Assignment',    assignmentSchema);
 const StudySession = mongoose.model('StudySession',  studySessionSchema);
 
-module.exports = { User, Course, Assignment, StudySession };
+module.exports = { User, Course, Assignment, StudySession, RecurringTask, TaskOccurrence, Flashcard };
