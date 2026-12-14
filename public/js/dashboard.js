@@ -8,6 +8,65 @@ function renderDashboard() {
   renderUpcoming();
   renderCoursesMini();
   renderExamReminders();
+  renderStudyStats();
+}
+
+/* ── Study statistics (User Story #117) ── */
+function localDateStr(d = new Date()) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function fmtMinutes(m) {
+  const h = Math.floor(m / 60), r = m % 60;
+  if (h === 0) return `${r}m`;
+  return r === 0 ? `${h}h` : `${h}h ${r}m`;
+}
+
+let _statsReq = 0;
+async function renderStudyStats() {
+  const el = document.getElementById('study-stats');
+  if (!el) return;
+  const reqId = ++_statsReq;
+  try {
+    const st = await API.getStats(localDateStr());
+    if (reqId !== _statsReq) return;          // a newer request superseded this one
+    const a = st.assignments, s = st.study;
+
+    const tiles = [
+      { label: 'Assignments Completed', value: a.completed, sub: `of ${a.total} total` + (a.completionRate !== null ? ` · ${a.completionRate}%` : ''), color: 'var(--green)', key: 'completed' },
+      { label: 'Total Study Hours',     value: s.totalHours, sub: `${fmtMinutes(s.totalMinutes)} studied`, color: 'var(--accent)', key: 'hours' },
+      { label: 'Sessions Completed',    value: s.sessionsCompleted, sub: `of ${s.sessionsPlanned} planned`, color: 'var(--blue)', key: 'sessions' },
+      { label: 'This Week',             value: fmtMinutes(s.weekMinutes), sub: 'study time since Monday', color: 'var(--yellow)', key: 'week' },
+    ];
+
+    const maxMin = s.perCourse.length ? s.perCourse[0].minutes : 0;
+    const breakdown = s.perCourse.length ? `
+      <div class="study-breakdown">
+        <div class="study-breakdown-title">Study time by course</div>
+        ${s.perCourse.map(c => `
+          <div class="study-bar-row">
+            <span class="study-bar-label">${escHtml(c.name)}</span>
+            <div class="study-bar"><div style="width:${maxMin ? Math.round(c.minutes / maxMin * 100) : 0}%;background:${c.color}"></div></div>
+            <span class="study-bar-val">${fmtMinutes(c.minutes)}</span>
+          </div>`).join('')}
+      </div>` : `
+      <div class="study-empty">No completed study sessions yet. Mark a session complete in <strong>Study Schedule</strong> and it will show up here.</div>`;
+
+    el.innerHTML = `
+      <div class="stats-row study-tiles">
+        ${tiles.map(t => `
+          <div class="stat-card">
+            <div class="stat-label">${t.label}</div>
+            <div class="stat-value" style="color:${t.color}" data-stat="${t.key}">${t.value}</div>
+            <div class="stat-sub">${t.sub}</div>
+          </div>`).join('')}
+      </div>
+      ${breakdown}`;
+  } catch (err) {
+    if (reqId !== _statsReq) return;
+    el.innerHTML = `<div class="study-empty">Could not load statistics: ${escHtml(err.message)}</div>`;
+  }
 }
 
 function updateGreeting() {

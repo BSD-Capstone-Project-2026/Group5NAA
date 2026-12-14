@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const auth   = require('./middleware');
-const { Course, Assignment } = require('./models');
+const { Course, Assignment, Note, Grade, Resource, Flashcard, RecurringTask, TaskOccurrence } = require('./models');
 
 // All routes require auth
 router.use(auth);
@@ -55,10 +55,19 @@ router.delete('/:id', async (req, res) => {
     const course = await Course.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
     if (!course) return res.status(404).json({ error: 'Course not found.' });
 
-    // Cascade: remove all assignments for this course
-    await Assignment.deleteMany({ courseId: req.params.id, userId: req.user._id });
+    await Flashcard.deleteMany({ courseId: req.params.id, userId: req.user._id });
+    // Recurring tasks / history keep existing but are detached from the deleted course
+    await RecurringTask.updateMany({ courseId: req.params.id, userId: req.user._id }, { courseId: null });
+    await TaskOccurrence.updateMany({ courseId: req.params.id, userId: req.user._id }, { courseId: null });
+    // Cascade: remove assignments, notes, links and grade for this course
+    await Promise.all([
+      Assignment.deleteMany({ courseId: req.params.id, userId: req.user._id }),
+      Note.deleteMany({ courseId: req.params.id, userId: req.user._id }),
+      Grade.deleteMany({ courseId: req.params.id, userId: req.user._id }),
+      Resource.deleteMany({ courseId: req.params.id, userId: req.user._id }),
+    ]);
 
-    res.json({ message: 'Course and its assignments deleted.' });
+    res.json({ message: 'Course and its assignments, notes, links and grade deleted.' });
   } catch (err) {
     res.status(500).json({ error: 'Failed to delete course.' });
   }

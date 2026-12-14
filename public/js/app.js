@@ -8,6 +8,15 @@ const appState = {
   courses:     [],
   assignments: [],
   sessions:    [],   // study schedule sessions
+  recurring:   [],   // recurring task rules
+  occurrences: [],   // generated recurring task instances (upcoming / completed)
+  flashcards:  [],   // saved flashcards
+  notes:       [],   // course notes
+  grades:      [],   // one grade per course
+  gradeSummary: { gpa: null, gradedCourses: 0, totalCredits: 0, averagePercent: null, scaleName: 'StudyFlow Standard (4.0)', scaleMax: 4 },
+  scale:        null,  // grading scale in effect (from the student's university)
+  universities: [],    // dropdown list
+  resources:    [],    // course resource links
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -37,8 +46,7 @@ async function initApp(user) {
   document.getElementById('user-avatar').textContent        = user.name.charAt(0).toUpperCase();
 
   // Load all data from MongoDB
-  await Promise.all([loadCourses(), loadAssignments(), loadSessions()]);
-  await Promise.all([loadCourses(), loadAssignments()]);
+  await Promise.all([loadCourses(), loadAssignments(), loadSessions(), loadNotes(), loadGrades(), loadResources(), loadUniversities()]);
 
   switchView('dashboard', document.querySelector('.nav-item[data-view="dashboard"]'));
 
@@ -62,6 +70,41 @@ async function loadAssignments() {
     appState.assignments = await API.getAssignments();
   } catch (err) {
     console.error('loadAssignments:', err);
+  }
+}
+
+async function loadNotes() {
+  try {
+    appState.notes = await API.getNotes();
+  } catch (err) {
+    console.error('loadNotes:', err);
+  }
+}
+
+async function loadGrades() {
+  try {
+    const { grades, summary, scale } = await API.getGrades();
+    appState.grades = grades;
+    appState.gradeSummary = summary;
+    if (scale) appState.scale = scale;
+  } catch (err) {
+    console.error('loadGrades:', err);
+  }
+}
+
+async function loadResources() {
+  try {
+    appState.resources = await API.getResources();
+  } catch (err) {
+    console.error('loadResources:', err);
+  }
+}
+
+async function loadUniversities() {
+  try {
+    appState.universities = (await API.getUniversities()).universities;
+  } catch (err) {
+    console.error('loadUniversities:', err);
   }
 }
 
@@ -89,6 +132,8 @@ document.addEventListener('keydown', (e) => {
       if (document.activeElement.tagName !== 'TEXTAREA') saveCourse();
     } else if (!document.getElementById('modal-assignment').classList.contains('hidden')) {
       if (document.activeElement.tagName !== 'TEXTAREA') saveAssignment();
+    } else if (!document.getElementById('modal-grade').classList.contains('hidden')) {
+      saveGrade();
     }
   }
   if (e.key === 'Enter') {

@@ -38,6 +38,33 @@ router.post('/', async (req, res) => {
   }
 });
 
+/* ── POST /api/assignments/bulk ── (used by AI task breakdown)
+   body: { courseId, tasks: [{ title, description, due, priority? }] }  */
+router.post('/bulk', async (req, res) => {
+  try {
+    const { courseId, tasks } = req.body;
+    if (!Array.isArray(tasks) || !tasks.length)
+      return res.status(400).json({ error: 'No tasks to save.' });
+
+    const docs = [];
+    for (const t of tasks.slice(0, 50)) {
+      const title = String(t.title || '').trim();
+      const due   = String(t.due || '');
+      if (!title) return res.status(400).json({ error: 'Every task needs a title.' });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return res.status(400).json({ error: `"${title}" needs a valid due date.` });
+      docs.push({
+        userId: req.user._id, courseId: courseId || null, title, due,
+        notes: String(t.description || t.notes || '').trim(),
+        priority: ['low','medium','high'].includes(t.priority) ? t.priority : 'medium',
+      });
+    }
+    res.status(201).json(await Assignment.insertMany(docs));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to save tasks.' });
+  }
+});
+
 /* ── PUT /api/assignments/:id ── */
 router.put('/:id', async (req, res) => {
   try {

@@ -60,4 +60,46 @@ const API = {
   rescheduleSession: (id, data) => API.put(`/schedule/${id}/reschedule`, data),
   deleteSession:     (id)       => API.delete(`/schedule/${id}`),
   getStudyTips:      ()         => API.get('/schedule/tips'),
+
+  /* ── Recurring tasks ── */
+  getRecurring:        ()         => API.get('/recurring'),
+  createRecurring:     (data)     => API.post('/recurring', data),
+  updateRecurring:     (id, data) => API.put(`/recurring/${id}`, data),
+  deleteRecurring:     (id)       => API.delete(`/recurring/${id}`),
+  getOccurrences:      (status)   => API.get(`/recurring/occurrences?status=${status}`),
+  setOccurrenceDone:   (id, completed) => API.put(`/recurring/occurrences/${id}`, { completed }),
+
+  /* ── Flashcards ── */
+  getFlashcards:       (courseId) => API.get('/flashcards' + (courseId ? `?courseId=${courseId}` : '')),
+  saveFlashcards:      (courseId, cards) => API.post('/flashcards', { courseId, cards }),
+  deleteFlashcard:     (id)       => API.delete(`/flashcards/${id}`),
+
+  /* ── AI ── */
+  aiFlashcards:        (notes, count)            => API.post('/ai/flashcards', { notes, count }),
+  aiBreakdown:         (instructions, dueDate)   => API.post('/ai/breakdown', { instructions, dueDate }),
+  saveTasksBulk:       (courseId, tasks)         => API.post('/assignments/bulk', { courseId, tasks }),
+  /* ── Course notes ── */
+  getNotes:    (courseId)   => API.get('/notes' + (courseId ? `?courseId=${courseId}` : '')),
+  createNote:  (data)       => API.post('/notes', data),
+  updateNote:  (id, data)   => API.put(`/notes/${id}`, data),
+  deleteNote:  (id)         => API.delete(`/notes/${id}`),
+
+  /* ── Grades & GPA ── */
+  getGrades:   ()           => API.get('/grades'),
+  createGrade: (data)       => API.post('/grades', data),
+  updateGrade: (id, data)   => API.put(`/grades/${id}`, data),
+  deleteGrade: (id)         => API.delete(`/grades/${id}`),
+
+  /* ── University grading scale (#136) ── */
+  getUniversities: ()       => API.get('/grades/universities'),
+  getUniversity:   (id)     => API.get(`/grades/universities/${encodeURIComponent(id)}`),
+  setGradingScale: (data)   => API.put('/grades/scale', data),
+
+  /* ── Course resource links (#143) ── */
+  getResources:    (courseId) => API.get('/resources' + (courseId ? `?courseId=${courseId}` : '')),
+  createResource:  (data)     => API.post('/resources', data),
+  deleteResource:  (id)       => API.delete(`/resources/${id}`),
+
+  /* ── Study statistics ── */
+  getStats:    (today)      => API.get('/stats?today=' + encodeURIComponent(today)),
 };
