@@ -109,6 +109,7 @@ async function handleResetPassword() {
 }
 
 function handleLogout() {
+  if (typeof resetStudySession === 'function') resetStudySession();   // stops timer + music
   localStorage.removeItem('sf_token');
   document.body.classList.add('auth-page');
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -120,6 +121,8 @@ function handleLogout() {
   // Clear app state
   appState.courses = [];
   appState.assignments = [];
+  appState.resources = [];
+  appState.recurring = []; appState.occurrences = []; appState.flashcards = [];
   toast('Signed out.', 'success');
 }
 

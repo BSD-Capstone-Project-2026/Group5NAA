@@ -8,6 +8,8 @@ function showScreen(id) {
 }
 
 function switchView(view, clickedEl) {
+  // Background music belongs to the Study Session screen only (#150)
+  if (view !== 'session' && typeof stopStudyMusic === 'function') stopStudyMusic();
   document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
   if (clickedEl) clickedEl.classList.add('active');
   else {
@@ -16,16 +18,19 @@ function switchView(view, clickedEl) {
   }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + view).classList.add('active');
-  const titles = { dashboard: 'Dashboard', courses: 'My Courses', assignments: 'Assignments', grouped: 'Grouped View', schedule: 'Study Schedule', recurring: 'Recurring Tasks', flashcards: 'Flashcards', breakdown: 'Assignment Breakdown', tips: 'Study Tips', account: 'My Account' };
+  const titles = { dashboard: 'Dashboard', courses: 'My Courses', coursedetail: 'Course Notes', grades: 'Grades & GPA', assignments: 'Assignments', grouped: 'Grouped View', schedule: 'Study Schedule', session: 'Study Session', recurring: 'Recurring Tasks', flashcards: 'Flashcards', breakdown: 'Assignment Breakdown', tips: 'Study Tips', account: 'My Account' };
   document.getElementById('view-title').textContent = titles[view] || '';
-  if (view === 'dashboard')   { renderDashboard(); loadDashOccurrences().then(() => { if (document.getElementById('view-dashboard').classList.contains('active')) renderDashboard(); }); }
+  if (view === 'dashboard')   renderDashboard();
   if (view === 'courses')     renderCourses();
+  if (view === 'coursedetail') renderCourseDetail();
+  if (view === 'grades')      renderGrades();
   if (view === 'assignments') renderAssignments();
   if (view === 'grouped')     renderGrouped();
   if (view === 'schedule')    renderScheduleView();
   if (view === 'recurring')   renderRecurringView();
   if (view === 'flashcards')  renderFlashcardsView();
   if (view === 'breakdown')   renderBreakdownView();
+  if (view === 'session')     renderSession();
   if (view === 'tips')        loadTips();
   if (view === 'account')     renderAccount();
   if (window.innerWidth < 768) closeSidebar();

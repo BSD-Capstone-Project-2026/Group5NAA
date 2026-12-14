@@ -35,6 +35,8 @@ function renderAccount() {
     </div>
   `;
 
+  renderScaleCard();
+
   // Clear password fields
   ['current-pw','new-pw','confirm-new-pw'].forEach(id => {
     const el = document.getElementById(id);

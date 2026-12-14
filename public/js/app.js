@@ -10,9 +10,13 @@ const appState = {
   sessions:    [],   // study schedule sessions
   recurring:   [],   // recurring task rules
   occurrences: [],   // generated recurring task instances (upcoming / completed)
-  dashOccurrences: { pending: [], completed: [] },  // recurring assignment/exam instances for the dashboard
-  schedOccurrences: [],  // recurring instances for the week shown on the Schedule page
   flashcards:  [],   // saved flashcards
+  notes:       [],   // course notes
+  grades:      [],   // one grade per course
+  gradeSummary: { gpa: null, gradedCourses: 0, totalCredits: 0, averagePercent: null, scaleName: 'StudyFlow Standard (4.0)', scaleMax: 4 },
+  scale:        null,  // grading scale in effect (from the student's university)
+  universities: [],    // dropdown list
+  resources:    [],    // course resource links
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -42,7 +46,7 @@ async function initApp(user) {
   document.getElementById('user-avatar').textContent        = user.name.charAt(0).toUpperCase();
 
   // Load all data from MongoDB
-  await Promise.all([loadCourses(), loadAssignments(), loadSessions(), loadDashOccurrences()]);
+  await Promise.all([loadCourses(), loadAssignments(), loadSessions(), loadNotes(), loadGrades(), loadResources(), loadUniversities()]);
 
   switchView('dashboard', document.querySelector('.nav-item[data-view="dashboard"]'));
 
@@ -69,17 +73,38 @@ async function loadAssignments() {
   }
 }
 
-/* Recurring assignments/exams for the dashboard (overdue + next 14 days, plus completed for the stats) */
-async function loadDashOccurrences() {
+async function loadNotes() {
   try {
-    const keep = (o) => o.type === 'assignment' || o.type === 'exam';
-    const [pending, completed] = await Promise.all([
-      API.getOccurrences('upcoming'),
-      API.getOccurrences('completed'),
-    ]);
-    appState.dashOccurrences = { pending: pending.filter(keep), completed: completed.filter(keep) };
+    appState.notes = await API.getNotes();
   } catch (err) {
-    console.error('loadDashOccurrences:', err);
+    console.error('loadNotes:', err);
+  }
+}
+
+async function loadGrades() {
+  try {
+    const { grades, summary, scale } = await API.getGrades();
+    appState.grades = grades;
+    appState.gradeSummary = summary;
+    if (scale) appState.scale = scale;
+  } catch (err) {
+    console.error('loadGrades:', err);
+  }
+}
+
+async function loadResources() {
+  try {
+    appState.resources = await API.getResources();
+  } catch (err) {
+    console.error('loadResources:', err);
+  }
+}
+
+async function loadUniversities() {
+  try {
+    appState.universities = (await API.getUniversities()).universities;
+  } catch (err) {
+    console.error('loadUniversities:', err);
   }
 }
 
@@ -107,6 +132,8 @@ document.addEventListener('keydown', (e) => {
       if (document.activeElement.tagName !== 'TEXTAREA') saveCourse();
     } else if (!document.getElementById('modal-assignment').classList.contains('hidden')) {
       if (document.activeElement.tagName !== 'TEXTAREA') saveAssignment();
+    } else if (!document.getElementById('modal-grade').classList.contains('hidden')) {
+      saveGrade();
     }
   }
   if (e.key === 'Enter') {

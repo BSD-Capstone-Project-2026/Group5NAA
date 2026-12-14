@@ -90,12 +90,10 @@ function normalizeRule(body) {
     if (!daysOfWeek.length) return { error: 'Pick at least one day of the week.' };
   }
 
-  const type = ['study', 'assignment', 'exam'].includes(body.type) ? body.type : 'study';
-
   return {
     value: {
       title,
-      type,
+      category: ['study', 'assignment', 'exam'].includes(body.category) ? body.category : 'study',
       notes: (body.notes || '').toString().trim().slice(0, 2000),
       courseId: body.courseId || null,
       frequency, interval, unit, daysOfWeek,

@@ -35,15 +35,8 @@ async function renderRecurringView() {
   }
 }
 
-const RTYPE = {
-  study:      { icon: '📖', label: 'Study' },
-  assignment: { icon: '📝', label: 'Assignment' },
-  exam:       { icon: '🎓', label: 'Exam' },
-};
-function typeBadgeHtml(type) {
-  if (type !== 'assignment' && type !== 'exam') return '';
-  return `<span class="priority-badge ${type === 'exam' ? 'priority-high' : 'priority-medium'}">${RTYPE[type].label.toLowerCase()}</span>`;
-}
+const CATEGORY_LABELS = { study: '📖 Study session', assignment: '✏️ Assignment', exam: '🎓 Exam' };
+function categoryHtml(cat) { return `<span class="priority-badge priority-${cat === 'exam' ? 'high' : cat === 'assignment' ? 'medium' : 'low'}">${CATEGORY_LABELS[cat] || CATEGORY_LABELS.study}</span>`; }
 
 function courseChipHtml(courseId) {
   const c = courseId ? appState.courses.find(x => x._id === courseId) : null;
@@ -89,7 +82,7 @@ function occurrenceHtml(o) {
       <div class="assignment-info">
         <div class="assignment-title">🔁 ${escHtml(o.title)}</div>
         <div class="assignment-meta">
-          ${typeBadgeHtml(o.type)}
+          ${categoryHtml(o.category)}
           ${courseChipHtml(o.courseId)}
           <span>📅 ${formatDate(o.date)}</span>
           ${o.completed && o.completedAt ? `<span>✅ Completed ${new Date(o.completedAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}</span>` : ''}
@@ -103,7 +96,6 @@ async function toggleOccurrence(id, completed) {
   try {
     await API.setOccurrenceDone(id, completed);
     renderRecurringView();
-    loadDashOccurrences();
   } catch (err) { toast(err.message, 'error'); }
 }
 
@@ -126,7 +118,7 @@ function renderRecurringRules(box) {
       <div class="rule-info">
         <div class="rule-title">${escHtml(r.title)}</div>
         <div class="rule-meta">
-          ${typeBadgeHtml(r.type)}
+          ${categoryHtml(r.category)}
           ${courseChipHtml(r.courseId)}
           <span>🔁 ${describeRule(r)}</span>
           <span>From ${formatDate(r.startDate)}${r.endDate ? ' to ' + formatDate(r.endDate) : ''}</span>
@@ -163,7 +155,7 @@ function openRecurringModal(id) {
   document.getElementById('edit-recurring-id').value = r ? r._id : '';
   document.getElementById('recurring-title').value     = r ? r.title : '';
   document.getElementById('recurring-course').value    = r ? (r.courseId || '') : '';
-  document.getElementById('recurring-type').value      = r ? (r.type || 'study') : 'study';
+  document.getElementById('recurring-category').value  = r ? (r.category || 'study') : 'study';
   document.getElementById('recurring-frequency').value = r ? r.frequency : 'daily';
   document.getElementById('recurring-interval').value  = r ? r.interval : 2;
   document.getElementById('recurring-unit').value      = r ? r.unit : 'days';
@@ -196,8 +188,7 @@ async function saveRecurring() {
   if (frequency === 'custom' && (!interval || interval < 1)) { toast('Enter how often it repeats (1 or more).', 'error'); return; }
 
   const payload = {
-    title, frequency, startDate, endDate: endDate || null, daysOfWeek,
-    type: document.getElementById('recurring-type').value,
+    title, frequency, startDate, category: document.getElementById('recurring-category').value, endDate: endDate || null, daysOfWeek,
     courseId: document.getElementById('recurring-course').value || null,
     notes: document.getElementById('recurring-notes').value.trim(),
     interval: frequency === 'custom' ? interval : 1,

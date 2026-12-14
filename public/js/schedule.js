@@ -18,7 +18,9 @@ function getMonday(date) {
 }
 
 function toDateStr(date) {
-  return date.toISOString().slice(0, 10);
+  // Local date (not UTC) so the grid, "today" and the weekly total always agree
+  const p = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
 }
 
 function scheduleNavWeek(dir) {
@@ -59,6 +61,17 @@ async function renderScheduleView() {
   } catch (e) { appState.schedOccurrences = []; }
 
   const todayStr = toDateStr(new Date());
+
+  // Total study sessions in the week being viewed (Mon–Sun)
+  const weekDateStrs = weekDays.map(toDateStr);
+  const weekTotal = appState.sessions.filter(s => weekDateStrs.includes(s.date)).length;
+  const totalEl = document.getElementById('schedule-week-total');
+  if (totalEl) {
+    totalEl.innerHTML = `
+      <span class="week-total-icon">📚</span>
+      <span class="week-total-text">Total study sessions this week</span>
+      <span class="week-total-count" id="schedule-week-total-count">${weekTotal}</span>`;
+  }
 
   grid.innerHTML = weekDays.map(day => {
     const dateStr = toDateStr(day);

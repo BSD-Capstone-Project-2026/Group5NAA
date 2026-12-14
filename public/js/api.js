@@ -67,7 +67,6 @@ const API = {
   updateRecurring:     (id, data) => API.put(`/recurring/${id}`, data),
   deleteRecurring:     (id)       => API.delete(`/recurring/${id}`),
   getOccurrences:      (status)   => API.get(`/recurring/occurrences?status=${status}`),
-  getOccurrencesRange: (from, to) => API.get(`/recurring/occurrences?from=${from}&to=${to}`),
   setOccurrenceDone:   (id, completed) => API.put(`/recurring/occurrences/${id}`, { completed }),
 
   /* ── Flashcards ── */
@@ -79,4 +78,28 @@ const API = {
   aiFlashcards:        (notes, count)            => API.post('/ai/flashcards', { notes, count }),
   aiBreakdown:         (instructions, dueDate)   => API.post('/ai/breakdown', { instructions, dueDate }),
   saveTasksBulk:       (courseId, tasks)         => API.post('/assignments/bulk', { courseId, tasks }),
+  /* ── Course notes ── */
+  getNotes:    (courseId)   => API.get('/notes' + (courseId ? `?courseId=${courseId}` : '')),
+  createNote:  (data)       => API.post('/notes', data),
+  updateNote:  (id, data)   => API.put(`/notes/${id}`, data),
+  deleteNote:  (id)         => API.delete(`/notes/${id}`),
+
+  /* ── Grades & GPA ── */
+  getGrades:   ()           => API.get('/grades'),
+  createGrade: (data)       => API.post('/grades', data),
+  updateGrade: (id, data)   => API.put(`/grades/${id}`, data),
+  deleteGrade: (id)         => API.delete(`/grades/${id}`),
+
+  /* ── University grading scale (#136) ── */
+  getUniversities: ()       => API.get('/grades/universities'),
+  getUniversity:   (id)     => API.get(`/grades/universities/${encodeURIComponent(id)}`),
+  setGradingScale: (data)   => API.put('/grades/scale', data),
+
+  /* ── Course resource links (#143) ── */
+  getResources:    (courseId) => API.get('/resources' + (courseId ? `?courseId=${courseId}` : '')),
+  createResource:  (data)     => API.post('/resources', data),
+  deleteResource:  (id)       => API.delete(`/resources/${id}`),
+
+  /* ── Study statistics ── */
+  getStats:    (today)      => API.get('/stats?today=' + encodeURIComponent(today)),
 };

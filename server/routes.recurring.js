@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const auth   = require('./middleware');
 const { RecurringTask, TaskOccurrence } = require('./models');
-const { addDays, diffDays, todayStr, datesInRange, normalizeRule } = require('./recurrence');
+const { addDays, todayStr, datesInRange, normalizeRule } = require('./recurrence');
 
 router.use(auth);
 
@@ -9,12 +9,9 @@ router.use(auth);
 const HORIZON_DAYS = 14;
 
 /** Create any missing occurrences for [today, today+HORIZON] (idempotent). */
-async function generateUpcoming(userId, onlyRule = null, rangeFrom = null, rangeTo = null) {
-  const today = todayStr();
-  // Never generate in the past (that would create phantom "overdue" tasks)
-  const from = rangeFrom && rangeFrom > today ? rangeFrom : today;
-  const to   = rangeTo || addDays(today, HORIZON_DAYS);
-  if (from > to) return;
+async function generateUpcoming(userId, onlyRule = null) {
+  const from = todayStr();
+  const to   = addDays(from, HORIZON_DAYS);
   const rules = onlyRule ? [onlyRule] : await RecurringTask.find({ userId });
 
   for (const rule of rules) {
@@ -25,7 +22,7 @@ async function generateUpcoming(userId, onlyRule = null, rangeFrom = null, range
         filter: { recurringId: rule._id, date },
         update: { $setOnInsert: {
           userId, courseId: rule.courseId,
-          title: rule.title, type: rule.type || 'study', notes: rule.notes, completed: false,
+          title: rule.title, category: rule.category, notes: rule.notes, completed: false,
         } },
         upsert: true,
       },
@@ -52,20 +49,6 @@ router.get('/occurrences', async (req, res) => {
     const filter = { userId: req.user._id };
     const today = todayStr();
     let sort = { date: 1 };
-    if (req.query.type && ['study', 'assignment', 'exam'].includes(req.query.type)) filter.type = req.query.type;
-
-    // Date-range mode (used by the Schedule page): every occurrence, done or not, in [from, to]
-    const { from, to } = req.query;
-    if (from || to) {
-      const D = /^\d{4}-\d{2}-\d{2}$/;
-      if (!D.test(from || '') || !D.test(to || '') || to < from)
-        return res.status(400).json({ error: 'A valid from/to date range is required.' });
-      if (diffDays(from, to) > 62) return res.status(400).json({ error: 'Date range too large (max 62 days).' });
-      await generateUpcoming(req.user._id, null, from, to);
-      filter.date = { $gte: from, $lte: to };
-      return res.json(await TaskOccurrence.find(filter).sort({ date: 1, createdAt: 1 }).limit(500));
-    }
-
     if (req.query.status === 'completed') {
       filter.completed = true;
       sort = { completedAt: -1 };
@@ -125,10 +108,6 @@ router.put('/:id', async (req, res) => {
     await TaskOccurrence.deleteMany({
       recurringId: rule._id, userId: req.user._id, completed: false, date: { $gte: todayStr() },
     });
-    await TaskOccurrence.updateMany(
-      { recurringId: rule._id, userId: req.user._id, completed: false, date: { $lt: todayStr() } },
-      { type: rule.type }
-    );
     await generateUpcoming(req.user._id, rule);
     res.json(rule);
   } catch (err) {

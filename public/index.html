@@ -172,6 +172,9 @@
         <a href="#" class="nav-item" data-view="courses"     onclick="switchView('courses',this);return false">
           <span class="nav-icon">📚</span> Courses
         </a>
+        <a href="#" class="nav-item" data-view="grades"      onclick="switchView('grades',this);return false">
+          <span class="nav-icon">🎓</span> Grades &amp; GPA
+        </a>
         <a href="#" class="nav-item" data-view="assignments" onclick="switchView('assignments',this);return false">
           <span class="nav-icon">✏️</span> Assignments
         </a>
@@ -189,6 +192,9 @@
         </a>
         <a href="#" class="nav-item" data-view="breakdown"   onclick="switchView('breakdown',this);return false">
           <span class="nav-icon">🧩</span> Assignment Breakdown
+        </a>
+        <a href="#" class="nav-item" data-view="session"     onclick="switchView('session',this);return false">
+          <span class="nav-icon">🎧</span> Study Session
         </a>
         <a href="#" class="nav-item" data-view="tips"        onclick="switchView('tips',this);return false">
           <span class="nav-icon">💡</span> Study Tips
@@ -250,6 +256,12 @@
             <div id="exams-list" class="item-list"></div>
           </section>
         </div>
+        <section class="card study-stats-card">
+          <div class="card-header">
+            <h3>📊 Study Statistics</h3>
+          </div>
+          <div id="study-stats"><div class="study-empty">Loading statistics…</div></div>
+        </section>
       </div>
 
       <!-- COURSES  (User Story: Add courses to organise workload) -->
@@ -263,6 +275,53 @@
           <div class="empty-icon">📚</div>
           <p>No courses yet. Add your first course to get started!</p>
         </div>
+      </div>
+
+      <!-- COURSE DETAIL / NOTES  (User Story #115) -->
+      <div id="view-coursedetail" class="view">
+        <div class="view-header">
+          <button class="btn btn-ghost small" onclick="switchView('courses',document.querySelector('.nav-item[data-view=courses]'));return false">← Back to courses</button>
+          <button class="btn btn-primary" onclick="openNoteModal()">+ Add Note</button>
+        </div>
+        <div id="coursedetail-info" class="course-card course-detail-info"></div>
+        <section class="card resources-card">
+          <div class="card-header notes-header">
+            <h3>🔗 Resources</h3>
+            <span class="badge zero" id="resources-count">0</span>
+          </div>
+          <div class="resource-add">
+            <input type="text" id="resource-url" placeholder="Paste a link — online textbook, lecture video…" autocomplete="off" onkeydown="if(event.key==='Enter'){addResource();}"/>
+            <button id="btn-add-resource" class="btn btn-primary" onclick="addResource()">Add link</button>
+          </div>
+          <div id="resource-error" class="alert alert-error hidden"></div>
+          <div id="resource-list" class="resource-list"></div>
+          <div id="resource-empty" class="field-hint">No links yet. Paste a URL above to keep your course materials in one place.</div>
+        </section>
+        <div class="card-header notes-header">
+          <h3>Notes</h3>
+          <span class="badge zero" id="coursedetail-count">0</span>
+        </div>
+        <div id="coursedetail-notes" class="notes-grid"></div>
+        <div id="coursedetail-empty" class="empty-state hidden">
+          <div class="empty-icon">📝</div>
+          <p>No notes for this course yet. Add your first note!</p>
+        </div>
+      </div>
+
+      <!-- GRADES & GPA  (User Story #116) -->
+      <div id="view-grades" class="view">
+        <div class="view-header">
+          <h2>Grades &amp; GPA</h2>
+          <button class="btn btn-primary" onclick="openGradeModal()">+ Add Grade</button>
+        </div>
+        <div id="grades-scale-banner" class="scale-banner"></div>
+        <div class="stats-row" id="grades-stats"></div>
+        <div id="grades-list" class="grades-list"></div>
+        <div id="grades-empty" class="empty-state hidden">
+          <div class="empty-icon">🎓</div>
+          <p>Add a course first, then record your grades here.</p>
+        </div>
+        <p class="field-hint grades-hint" id="grades-hint"></p>
       </div>
 
       <!-- ASSIGNMENTS -->
@@ -312,6 +371,46 @@
           </div>
         </div>
         <div id="schedule-grid" class="schedule-week-grid"></div>
+        <div id="schedule-week-total" class="week-total"></div>
+      </div>
+
+      <!-- STUDY SESSION  (User Story #150: focus timer + background music) -->
+      <div id="view-session" class="view">
+        <div class="view-header">
+          <h2>Study Session</h2>
+        </div>
+        <div class="session-grid">
+          <section class="card session-timer-card">
+            <div class="session-time" id="session-time" aria-live="off">25:00</div>
+            <div class="session-status" id="session-status">Ready to focus</div>
+            <div class="session-presets" id="session-presets">
+              <button class="btn btn-ghost small" onclick="setSessionMinutes(15)">15 min</button>
+              <button class="btn btn-ghost small" onclick="setSessionMinutes(25)">25 min</button>
+              <button class="btn btn-ghost small" onclick="setSessionMinutes(45)">45 min</button>
+              <button class="btn btn-ghost small" onclick="setSessionMinutes(60)">60 min</button>
+            </div>
+            <div class="field session-minutes">
+              <label>Minutes</label>
+              <input type="number" id="session-minutes" value="25" min="1" max="240" step="1"/>
+            </div>
+            <div class="session-actions">
+              <button id="btn-session-start"  class="btn btn-primary" onclick="startStudyTimer()">▶ Start</button>
+              <button id="btn-session-cancel" class="btn btn-ghost hidden" onclick="cancelStudyTimer()">✕ Cancel</button>
+            </div>
+          </section>
+
+          <section class="card music-card" id="music-widget">
+            <div class="card-header"><h3>🎧 Background Music</h3></div>
+            <div class="sound-options" id="sound-options" role="radiogroup" aria-label="Soundscape"></div>
+            <div class="music-controls">
+              <button id="btn-music-toggle" class="btn btn-primary" onclick="toggleStudyMusic()">▶ Play</button>
+              <label class="music-volume">🔈
+                <input type="range" id="music-volume" min="0" max="100" value="50" oninput="setStudyMusicVolume(this.value)" aria-label="Volume"/>
+              </label>
+            </div>
+            <div class="field-hint" id="music-status">Pick a soundscape and press play. Music stops when you leave this screen or when the timer ends.</div>
+          </section>
+        </div>
       </div>
 
       <!-- RECURRING TASKS (#158) -->
@@ -480,6 +579,34 @@
             <button id="btn-save-profile" class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
           </div>
 
+          <!-- University & grading scale (#136) -->
+          <div class="account-card scale-card">
+            <h3>🎓 University &amp; Grading Scale</h3>
+            <div class="field">
+              <label for="uni-search">University</label>
+              <div class="combo" id="uni-combo">
+                <input type="text" id="uni-search" class="combo-input" placeholder="Search for your university…" autocomplete="off"
+                       role="combobox" aria-expanded="false" aria-controls="uni-list" aria-autocomplete="list"/>
+                <ul id="uni-list" class="combo-list hidden" role="listbox"></ul>
+              </div>
+              <div class="field-hint" id="uni-current"></div>
+            </div>
+            <div id="scale-preview"></div>
+            <div id="custom-scale-editor" class="hidden">
+              <div id="custom-scale-error" class="alert alert-error hidden"></div>
+              <div class="field">
+                <label>Scale name</label>
+                <input type="text" id="custom-scale-name" maxlength="80" placeholder="e.g. My university"/>
+              </div>
+              <div class="custom-rows-head"><span>Grade</span><span>Min %</span><span>Points</span><span></span></div>
+              <div id="custom-scale-rows"></div>
+              <div class="custom-actions">
+                <button class="btn btn-ghost small" onclick="addCustomScaleRow()">+ Add grade</button>
+                <button id="btn-save-custom-scale" class="btn btn-primary" onclick="saveCustomScale()">Save custom scale</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Change password -->
           <div class="account-card">
             <h3>Change Password</h3>
@@ -551,6 +678,58 @@
       <div class="modal-footer">
         <button class="btn btn-ghost" onclick="closeAllModals()">Cancel</button>
         <button id="btn-save-course" class="btn btn-primary" onclick="saveCourse()">Save Course</button>
+      </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div id="modal-note" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="note-modal-title">Add Note</h3>
+        <button onclick="closeAllModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-note-id"/>
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="note-title" placeholder="e.g. Lecture 3 summary"/>
+        </div>
+        <div class="field">
+          <label>Note *</label>
+          <textarea id="note-content" rows="8" placeholder="Write your notes here…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeAllModals()">Cancel</button>
+        <button id="btn-save-note" class="btn btn-primary" onclick="saveNote()">Save Note</button>
+      </div>
+    </div>
+
+    <!-- Grade Modal -->
+    <div id="modal-grade" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="grade-modal-title">Add Grade</h3>
+        <button onclick="closeAllModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-grade-id"/>
+        <div class="field">
+          <label>Course *</label>
+          <select id="grade-course"></select>
+        </div>
+        <div class="field">
+          <label>Grade *</label>
+          <input type="text" id="grade-input" placeholder="e.g. 87 or A-" autocomplete="off"/>
+          <div class="field-hint" id="grade-hint">Enter a percentage (0–100) or a letter grade (A+ to F).</div>
+        </div>
+        <div class="field">
+          <label>Credits</label>
+          <input type="number" id="grade-credits" value="3" min="0.25" max="20" step="0.25"/>
+          <div class="field-hint">Used to weight this course in your GPA.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeAllModals()">Cancel</button>
+        <button id="btn-save-grade" class="btn btn-primary" onclick="saveGrade()">Save Grade</button>
       </div>
     </div>
 
@@ -685,12 +864,11 @@
         </div>
         <div class="field">
           <label>Type</label>
-          <select id="recurring-type">
-            <option value="study">📖 Study task</option>
-            <option value="assignment">📝 Assignment</option>
-            <option value="exam">🎓 Exam</option>
+          <select id="recurring-category">
+            <option value="study" selected>Study session</option>
+            <option value="assignment">Assignment</option>
+            <option value="exam">Exam</option>
           </select>
-          <small style="color:var(--text-muted);font-size:11px">Assignments and exams also show on the Dashboard and Schedule.</small>
         </div>
         <div class="field">
           <label>Course</label>
@@ -784,6 +962,11 @@
   <script src="js/ui.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/courses.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/grades.js"></script>
+  <script src="js/scale.js"></script>
+  <script src="js/resources.js"></script>
+  <script src="js/session.js"></script>
   <script src="js/assignments.js"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/schedule.js"></script>
