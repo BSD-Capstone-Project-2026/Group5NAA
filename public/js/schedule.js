@@ -55,6 +55,11 @@ async function renderScheduleView() {
       weekDays[0].getFullYear();
   }
 
+  // Recurring tasks for this week (the server creates any that are missing for future dates)
+  try {
+    appState.schedOccurrences = await API.getOccurrencesRange(toDateStr(weekDays[0]), toDateStr(weekDays[6]));
+  } catch (e) { appState.schedOccurrences = []; }
+
   const todayStr = toDateStr(new Date());
 
   // Total study sessions in the week being viewed (Mon–Sun)
@@ -78,9 +83,12 @@ async function renderScheduleView() {
       .filter(s => s.date === dateStr)
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
-    const sessionHTML = daySessions.length === 0
+    const dayOccs = appState.schedOccurrences.filter(o => o.date === dateStr);
+    const occHTML = dayOccs.map(renderScheduleOccurrence).join('');
+
+    const sessionHTML = (daySessions.length === 0 && dayOccs.length === 0)
       ? `<div class="sched-empty">No sessions</div>`
-      : daySessions.map(s => renderSessionCard(s)).join('');
+      : occHTML + daySessions.map(s => renderSessionCard(s)).join('');
 
     return `
       <div class="sched-day ${isToday ? 'sched-today' : ''}">
@@ -94,6 +102,31 @@ async function renderScheduleView() {
         <button class="sched-add-btn" onclick="openSessionModal('${dateStr}')">+ Add</button>
       </div>`;
   }).join('');
+}
+
+/* Recurring task occurrence shown on the weekly grid (all-day, above timed sessions) */
+function renderScheduleOccurrence(o) {
+  const course = appState.courses.find(c => c._id === o.courseId);
+  const color  = o.type === 'exam' ? 'var(--red)' : o.type === 'assignment' ? 'var(--yellow)' : (course ? course.color : 'var(--accent)');
+  const icon   = o.type === 'exam' ? '🎓' : o.type === 'assignment' ? '📝' : '🔁';
+  const tag    = (o.type === 'exam' || o.type === 'assignment') ? `<div class="sched-rescheduled-tag" style="color:${color}">🔁 Recurring ${o.type}</div>` : `<div class="sched-session-time">🔁 Recurring · all day</div>`;
+  return `
+    <div class="sched-session sched-recurring ${o.completed ? 'sched-done' : ''}" style="border-left:3px solid ${color}">
+      <div class="sched-session-title">${icon} ${escHtml(o.title)}</div>
+      ${tag}
+      ${course ? `<div class="sched-session-course" style="color:${course.color}">${escHtml(course.name)}</div>` : ''}
+      <div class="sched-session-actions">
+        <button class="sched-action-btn" onclick="toggleScheduleOccurrence('${o._id}', ${!o.completed})" title="${o.completed ? 'Mark pending' : 'Mark complete'}">${o.completed ? '↩' : '✓'}</button>
+      </div>
+    </div>`;
+}
+
+async function toggleScheduleOccurrence(id, completed) {
+  try {
+    await API.setOccurrenceDone(id, completed);
+    renderScheduleView();
+    loadDashOccurrences();
+  } catch (err) { toast(err.message, 'error'); }
 }
 
 function renderSessionCard(s) {

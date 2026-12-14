@@ -81,8 +81,11 @@ function updateGreeting() {
 
 function renderStats() {
   const { courses, assignments } = appState;
-  const pending  = assignments.filter(a => !a.done);
-  const done     = assignments.filter(a => a.done);
+  // Recurring assignments/exams count alongside regular ones (normalised to { due })
+  const recPending = dashRecurringPending();
+  const recDone    = (appState.dashOccurrences.completed || []).length;
+  const pending  = [...assignments.filter(a => !a.done), ...recPending];
+  const done     = { length: assignments.filter(a => a.done).length + recDone };
   const overdue  = pending.filter(a => daysUntil(a.due) < 0);
   const dueSoon  = pending.filter(a => { const d = daysUntil(a.due); return d >= 0 && d <= 3; });
   const urgentCount = dueSoon.length + overdue.length;
@@ -104,9 +107,17 @@ function renderStats() {
     </div>`).join('');
 }
 
+/* Pending recurring assignment/exam occurrences, shaped like assignments so the
+   dashboard can treat both the same way. */
+function dashRecurringPending() {
+  return (appState.dashOccurrences.pending || []).map(o => ({
+    _id: o._id, title: o.title, due: o.date, courseId: o.courseId,
+    type: o.type, recurring: true,
+  }));
+}
+
 function renderUpcoming() {
-  const list = [...appState.assignments]
-    .filter(a => !a.done)
+  const list = [...appState.assignments.filter(a => !a.done), ...dashRecurringPending()]
     .sort((a,b) => (a.due||'').localeCompare(b.due||''))
     .slice(0, 6);
 
@@ -127,8 +138,8 @@ function renderUpcoming() {
       <div class="item-row">
         <div class="item-dot" style="background:${course ? course.color : 'var(--text-faint)'}"></div>
         <div class="item-main">
-          <div class="item-name">${escHtml(a.title)}</div>
-          <div class="item-sub">${course ? escHtml(course.name) : 'No course'}</div>
+          <div class="item-name">${a.recurring ? '🔁 ' : ''}${a.type === 'exam' ? '🎓 ' : ''}${escHtml(a.title)}</div>
+          <div class="item-sub">${course ? escHtml(course.name) : 'No course'}${a.recurring ? ' · recurring ' + a.type : ''}</div>
         </div>
         <div class="item-tag ${ddClass}">${ddLabel}</div>
       </div>`;
@@ -178,8 +189,10 @@ function renderExamReminders() {
   const countEl = document.getElementById('exams-count');
   if (!el) return;
 
-  const exams = appState.assignments
-    .filter(a => a.type === 'exam' && !a.done)
+  const exams = [
+      ...appState.assignments.filter(a => a.type === 'exam' && !a.done),
+      ...dashRecurringPending().filter(a => a.type === 'exam'),
+    ]
     .filter(a => daysUntil(a.due) <= 14)
     .sort((a, b) => (a.due || '').localeCompare(b.due || ''));
 
@@ -200,8 +213,8 @@ function renderExamReminders() {
       <div class="item-row">
         <div class="item-dot" style="background:${course ? course.color : 'var(--red)'}"></div>
         <div class="item-main">
-          <div class="item-name">${escHtml(a.title)}</div>
-          <div class="item-sub">${course ? escHtml(course.name) : 'No course'}</div>
+          <div class="item-name">${a.recurring ? '🔁 ' : ''}${escHtml(a.title)}</div>
+          <div class="item-sub">${course ? escHtml(course.name) : 'No course'}${a.recurring ? ' · recurring' : ''}</div>
         </div>
         <div class="item-tag ${ddClass}">${ddLabel}</div>
       </div>`;
